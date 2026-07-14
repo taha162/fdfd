@@ -1,0 +1,6 @@
+allowBuilds:
+  # Prebuilt binaries ship as optional platform packages — no scripts needed.
+  sharp: false
+  unrs-resolver: false
+  # The Supabase CLI downloads its binary in a postinstall script.
+  supabase: true

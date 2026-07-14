@@ -1,0 +1,130 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+/**
+ * Design tokens — single dark "instrument panel" theme.
+ *
+ * The palette is deliberately narrow: one matte canvas, two surface levels,
+ * three ink levels and a single calibrated accent. Hierarchy is carried by
+ * spacing and typography, not by color variety.
+ */
+@theme {
+  /* Surfaces */
+  --color-canvas: #0b0c0e;
+  --color-surface: #111316;
+  --color-surface-2: #16191d;
+
+  /* Hairlines */
+  --color-line: rgb(255 255 255 / 0.08);
+  --color-line-strong: rgb(255 255 255 / 0.16);
+
+  /* Ink */
+  --color-ink: #edeff2;
+  --color-ink-secondary: #a9b0b8;
+  --color-ink-muted: #7e858e;
+
+  /* Accent — calibrated teal, used only for state, emphasis and focus */
+  --color-accent: #31c4ae;
+  --color-accent-bright: #5fe3ce;
+  --color-accent-ink: #062822;
+
+  /* Status */
+  --color-danger: #e5695e;
+  --color-warning: #d9a03f;
+  --color-success: #58bb6f;
+
+  /* Motion — easing inspired by critically damped physical systems */
+  --ease-precise: cubic-bezier(0.2, 0.6, 0.2, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 0.8, 0.4);
+
+  --animate-fade-in: fade-in 0.5s var(--ease-precise) both;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-canvas font-sans text-ink antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background-color: var(--color-accent);
+    color: var(--color-accent-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  /* Higher contrast for users who request it */
+  @media (prefers-contrast: more) {
+    :root {
+      --color-line: rgb(255 255 255 / 0.24);
+      --color-line-strong: rgb(255 255 255 / 0.4);
+      --color-ink-secondary: #c8cdd3;
+      --color-ink-muted: #a3aab2;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Frosted panel used for the sticky header and overlays only —
+   backdrop-filter is expensive, so it is not a general card treatment. */
+@utility glass {
+  background-color: rgb(17 19 22 / 0.72);
+  backdrop-filter: blur(12px);
+  border-color: var(--color-line);
+}
+
+/* Mono micro-label used for section indices and technical annotations */
+@utility technical-label {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-ink-muted);
+}
+
+/* Faint engineering grid backdrop for the hero and section dividers */
+@utility bg-blueprint {
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.025) 1px, transparent 1px);
+  background-size: 32px 32px;
+}

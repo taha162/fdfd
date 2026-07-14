@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" role="img">
+  <defs>
+    <pattern id="g" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#ffffff" stroke-opacity="0.04"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="900" fill="#0b0c0e"/>
+  <rect width="1200" height="900" fill="url(#g)"/>
+  <g stroke="#a9b0b8" stroke-width="2.5" fill="none">
+    <rect x="480" y="720" width="240" height="40" rx="4"/>
+    <path d="M600 720 L560 560 L660 430 L590 300 L680 210"/>
+  </g>
+  <g fill="#0b0c0e" stroke="#31c4ae" stroke-width="2.5">
+    <circle cx="600" cy="720" r="26"/>
+    <circle cx="560" cy="560" r="20"/>
+    <circle cx="660" cy="430" r="20"/>
+    <circle cx="590" cy="300" r="16"/>
+    <circle cx="680" cy="210" r="12"/>
+  </g>
+  <g stroke="#7e858e" stroke-width="1" stroke-dasharray="4 6" fill="none">
+    <path d="M680 210 L840 210"/>
+    <path d="M660 430 L860 430"/>
+  </g>
+  <g font-family="monospace" font-size="18" fill="#7e858e">
+    <text x="856" y="216">J5 · WRIST</text>
+    <text x="876" y="436">J3 · ELBOW</text>
+    <text x="64" y="836">FIG. 01 — 6-DOF MANIPULATOR / PLACEHOLDER</text>
+  </g>
+  <g stroke="#7e858e" stroke-width="1.5">
+    <path d="M64 64h28M64 64v28M1136 64h-28M1136 64v28M64 836v-28M1136 836v-28M1136 836h-28" fill="none"/>
+  </g>
+</svg>
