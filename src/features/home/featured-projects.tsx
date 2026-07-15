@@ -2,7 +2,9 @@ import Link from "next/link";
 
 import { Reveal } from "@/components/ui/reveal";
 import { Section, SectionHeader } from "@/components/ui/section";
+import { SpotlightCard } from "@/components/ui/spotlight-card";
 import { content } from "@/lib/content";
+import { staggerDelay } from "@/lib/motion";
 import { ProjectCard } from "@/features/projects/project-card";
 
 export async function FeaturedProjects() {
@@ -19,8 +21,10 @@ export async function FeaturedProjects() {
       <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {projects.map((project, index) => (
           <li key={project.id}>
-            <Reveal delay={index * 0.08} className="h-full">
-              <ProjectCard project={project} />
+            <Reveal delay={staggerDelay(index)} className="h-full">
+              <SpotlightCard>
+                <ProjectCard project={project} />
+              </SpotlightCard>
             </Reveal>
           </li>
         ))}

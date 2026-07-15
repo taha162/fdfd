@@ -126,10 +126,118 @@
   color: var(--color-ink-muted);
 }
 
-/* Faint engineering grid backdrop for the hero and section dividers */
+/* Faint engineering grid backdrop for contained surfaces (cards, panels) */
 @utility bg-blueprint {
   background-image:
     linear-gradient(rgb(255 255 255 / 0.025) 1px, transparent 1px),
     linear-gradient(90deg, rgb(255 255 255 / 0.025) 1px, transparent 1px);
   background-size: 32px 32px;
+}
+
+/* ────────────────────────────────────────────────────────────────────────────
+   Environmental backdrop — one continuous space behind every public page.
+   Driven by two custom properties written from components/layout/atmosphere:
+   --journey (0→1 scroll progress) and --pointer-x/y. Pure CSS compositing.
+   ──────────────────────────────────────────────────────────────────────────── */
+.atmosphere {
+  --journey: 0;
+  --pointer-active: 0;
+}
+
+/* The grid's visible region travels down the page — a work light moving
+   along a blueprint as the visitor scrolls. */
+.atmosphere-grid {
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.03) 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: radial-gradient(
+    ellipse 100% 65% at 50% calc(15% + var(--journey) * 70%),
+    black 0%,
+    transparent 72%
+  );
+}
+
+/* Two light fields that drift and cross over the journey — cool instrument
+   light descending, a faint warm workshop glow rising to meet it. */
+.atmosphere-field-a {
+  background: radial-gradient(
+    ellipse 55% 42% at calc(15% + var(--journey) * 60%)
+      calc(10% + var(--journey) * 70%),
+    rgb(49 196 174 / 0.07),
+    transparent 70%
+  );
+}
+
+.atmosphere-field-b {
+  background: radial-gradient(
+    ellipse 50% 40% at calc(88% - var(--journey) * 55%)
+      calc(92% - var(--journey) * 70%),
+    rgb(217 160 63 / 0.045),
+    transparent 70%
+  );
+}
+
+.atmosphere-pointer {
+  opacity: var(--pointer-active);
+  transition: opacity 0.8s var(--ease-precise);
+  background: radial-gradient(
+    240px circle at var(--pointer-x, 50%) var(--pointer-y, 50%),
+    rgb(49 196 174 / 0.05),
+    transparent 70%
+  );
+}
+
+/* ────────────────────────────────────────────────────────────────────────────
+   Pointer-reactive card lighting (components/ui/spotlight-card).
+   Hover-capable fine pointers only — touch devices get the plain card.
+   ──────────────────────────────────────────────────────────────────────────── */
+@media (hover: hover) and (pointer: fine) {
+  .spotlight::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: 0.75rem; /* matches Card's rounded-xl */
+    background: radial-gradient(
+      200px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+      rgb(255 255 255 / 0.06),
+      transparent 70%
+    );
+    opacity: 0;
+    transition: opacity 0.3s var(--ease-precise);
+    pointer-events: none;
+  }
+
+  .spotlight:hover::after {
+    opacity: 1;
+  }
+}
+
+/* ────────────────────────────────────────────────────────────────────────────
+   State-change choreography. The global prefers-reduced-motion override
+   collapses all of these to their end states instantly.
+   ──────────────────────────────────────────────────────────────────────────── */
+dialog[open] {
+  animation: dialog-in 0.25s var(--ease-precise);
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
+  }
+}
+
+/* Confirmation check draws itself in — feedback with a beginning and an end. */
+.check-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: check-draw 0.5s var(--ease-precise) 0.1s forwards;
+}
+
+@keyframes check-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
 }

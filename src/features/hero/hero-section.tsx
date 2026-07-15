@@ -14,12 +14,9 @@ export async function HeroSection() {
   ]);
 
   return (
-    <section className="relative overflow-hidden border-b border-line bg-blueprint">
-      {/* Fade the grid toward the edges so it reads as depth, not wallpaper. */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 bg-[radial-gradient(ellipse_80%_70%_at_50%_40%,transparent_0%,var(--color-canvas)_100%)]"
-      />
+    // The technical grid behind the hero comes from the site-wide Atmosphere,
+    // so the environment continues seamlessly past the section boundary.
+    <section className="relative overflow-hidden border-b border-line">
       <Container className="relative grid items-center gap-14 py-20 sm:py-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:py-32">
         <div>
           <p className="mb-5 technical-label">{hero.eyebrow}</p>

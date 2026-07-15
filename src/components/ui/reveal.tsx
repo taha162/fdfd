@@ -3,9 +3,11 @@
 import { motion, useReducedMotion } from "motion/react";
 import type { ReactNode } from "react";
 
+import { DURATIONS, EASE_PRECISE, REVEAL_DISTANCE } from "@/lib/motion";
+
 type RevealProps = {
   children: ReactNode;
-  /** Stagger offset in seconds for grouped items. */
+  /** Stagger offset in seconds for grouped items (see staggerDelay). */
   delay?: number;
   className?: string;
 };
@@ -13,7 +15,8 @@ type RevealProps = {
 /**
  * Entrance reveal for below-the-fold content: a short rise-and-fade that
  * communicates "this section has loaded" and nothing more. Runs once,
- * disabled entirely under prefers-reduced-motion.
+ * disabled entirely under prefers-reduced-motion. Timing and easing come
+ * from the shared motion vocabulary (lib/motion.ts).
  */
 export function Reveal({ children, delay = 0, className }: RevealProps) {
   const reducedMotion = useReducedMotion();
@@ -25,10 +28,10 @@ export function Reveal({ children, delay = 0, className }: RevealProps) {
   return (
     <motion.div
       className={className}
-      initial={{ opacity: 0, y: 14 }}
+      initial={{ opacity: 0, y: REVEAL_DISTANCE }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "0px 0px -60px 0px" }}
-      transition={{ duration: 0.55, ease: [0.2, 0.6, 0.2, 1], delay }}
+      transition={{ duration: DURATIONS.enter, ease: EASE_PRECISE, delay }}
     >
       {children}
     </motion.div>

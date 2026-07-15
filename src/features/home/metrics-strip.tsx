@@ -1,3 +1,4 @@
+import { AnimatedValue } from "@/components/ui/animated-value";
 import { Container } from "@/components/ui/container";
 import { content } from "@/lib/content";
 
@@ -25,7 +26,7 @@ export async function MetricsStrip() {
                 ) : null}
               </dt>
               <dd className="font-mono text-3xl font-medium tracking-tight text-ink">
-                {metric.value}
+                <AnimatedValue value={metric.value} />
               </dd>
             </div>
           ))}

@@ -1,7 +1,9 @@
 import { Card } from "@/components/ui/card";
 import { Reveal } from "@/components/ui/reveal";
 import { Section, SectionHeader } from "@/components/ui/section";
+import { SpotlightCard } from "@/components/ui/spotlight-card";
 import { content } from "@/lib/content";
+import { staggerDelay } from "@/lib/motion";
 
 export async function PhilosophySection() {
   const principles = await content.getPhilosophy();
@@ -17,16 +19,18 @@ export async function PhilosophySection() {
       <ul className="grid gap-4 sm:grid-cols-2">
         {principles.map((principle, index) => (
           <li key={principle.title}>
-            <Reveal delay={index * 0.06} className="h-full">
-              <Card className="h-full p-6">
-                <p className="technical-label" aria-hidden="true">
-                  {String(index + 1).padStart(2, "0")}
-                </p>
-                <h3 className="mt-3 font-semibold">{principle.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
-                  {principle.description}
-                </p>
-              </Card>
+            <Reveal delay={staggerDelay(index)} className="h-full">
+              <SpotlightCard>
+                <Card className="h-full p-6">
+                  <p className="technical-label" aria-hidden="true">
+                    {String(index + 1).padStart(2, "0")}
+                  </p>
+                  <h3 className="mt-3 font-semibold">{principle.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
+                    {principle.description}
+                  </p>
+                </Card>
+              </SpotlightCard>
             </Reveal>
           </li>
         ))}

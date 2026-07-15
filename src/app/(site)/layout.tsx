@@ -1,3 +1,4 @@
+import { Atmosphere } from "@/components/layout/atmosphere";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
 import { SkipLink } from "@/components/layout/skip-link";
@@ -16,6 +17,7 @@ export default async function SiteLayout({
 
   return (
     <>
+      <Atmosphere />
       <SkipLink />
       <Header brand={compactName(profile.fullName)} />
       <main id="main" className="flex-1">

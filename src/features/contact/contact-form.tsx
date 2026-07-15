@@ -59,9 +59,23 @@ export function ContactForm({ fallbackEmail }: { fallbackEmail: string }) {
       <Card className="p-8 text-center" role="status">
         <span
           aria-hidden="true"
-          className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-accent/40 bg-accent/10 font-mono text-xl text-accent"
+          className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-accent/40 bg-accent/10 text-accent"
         >
-          ✓
+          <svg
+            viewBox="0 0 24 24"
+            className="h-6 w-6"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path
+              d="M5 12.5l4.5 4.5L19 7"
+              pathLength={1}
+              className="check-draw"
+            />
+          </svg>
         </span>
         <h3 className="mt-5 text-lg font-semibold">Message received</h3>
         <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-ink-secondary">

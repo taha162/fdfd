@@ -1,10 +1,13 @@
 "use client";
 
+import { motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import { ScrollProgress } from "@/components/layout/scroll-progress";
 import { Container } from "@/components/ui/container";
+import { SPRING_INDICATOR } from "@/lib/motion";
 import { NAV_ITEMS } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
@@ -17,7 +20,9 @@ function navLinkClasses(active: boolean): string {
 
 export function Header({ brand }: { brand: string }) {
   const pathname = usePathname();
+  const reducedMotion = useReducedMotion();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
   // Close the mobile menu on navigation — state adjustment during render
   // (the React-recommended alternative to a setState-in-effect).
@@ -37,11 +42,29 @@ export function Header({ brand }: { brand: string }) {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [menuOpen]);
 
+  // The header sits transparent over the hero and gains its glass surface
+  // only once content scrolls beneath it — elevation as a state change.
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    const frame = requestAnimationFrame(onScroll);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, []);
+
   const isActive = (href: string) =>
     pathname === href || pathname.startsWith(`${href}/`);
 
   return (
-    <header className="sticky top-0 z-50 border-b glass">
+    <header
+      className={cn(
+        "sticky top-0 z-50 border-b transition-colors duration-300",
+        scrolled || menuOpen ? "glass" : "border-transparent",
+      )}
+    >
+      <ScrollProgress />
       <Container className="flex h-16 items-center justify-between gap-4">
         <Link
           href="/"
@@ -52,17 +75,35 @@ export function Header({ brand }: { brand: string }) {
 
         <nav aria-label="Main" className="hidden md:block">
           <ul className="flex items-center gap-1">
-            {NAV_ITEMS.map((item) => (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  aria-current={isActive(item.href) ? "page" : undefined}
-                  className={navLinkClasses(isActive(item.href))}
-                >
-                  {item.label}
-                </Link>
-              </li>
-            ))}
+            {NAV_ITEMS.map((item) => {
+              const active = isActive(item.href);
+              return (
+                <li key={item.href} className="relative">
+                  <Link
+                    href={item.href}
+                    aria-current={active ? "page" : undefined}
+                    className={navLinkClasses(active)}
+                  >
+                    {item.label}
+                  </Link>
+                  {active ? (
+                    reducedMotion ? (
+                      <span
+                        aria-hidden="true"
+                        className="absolute inset-x-3 -bottom-px h-px bg-accent"
+                      />
+                    ) : (
+                      <motion.span
+                        aria-hidden="true"
+                        layoutId="nav-indicator"
+                        transition={SPRING_INDICATOR}
+                        className="absolute inset-x-3 -bottom-px h-px bg-accent"
+                      />
+                    )
+                  ) : null}
+                </li>
+              );
+            })}
           </ul>
         </nav>
 
