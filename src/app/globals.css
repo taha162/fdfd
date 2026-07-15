@@ -188,6 +188,12 @@
   );
 }
 
+/* Static schematics that stand in for the 3D world — hidden the moment the
+   WebGL canvas mounts (world-canvas stamps data-world on <html>). */
+:root[data-world="on"] .world-fallback {
+  visibility: hidden;
+}
+
 /* ────────────────────────────────────────────────────────────────────────────
    Pointer-reactive card lighting (components/ui/spotlight-card).
    Hover-capable fine pointers only — touch devices get the plain card.

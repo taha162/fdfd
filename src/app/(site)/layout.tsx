@@ -1,8 +1,8 @@
-import { Atmosphere } from "@/components/layout/atmosphere";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
 import { SkipLink } from "@/components/layout/skip-link";
 import { content } from "@/lib/content";
+import { EnvironmentLayer } from "@/features/world/environment-layer";
 
 /** "Taha Jasim Mohammed Syala" → "Taha Syala" for the compact header brand. */
 function compactName(fullName: string): string {
@@ -17,7 +17,7 @@ export default async function SiteLayout({
 
   return (
     <>
-      <Atmosphere />
+      <EnvironmentLayer />
       <SkipLink />
       <Header brand={compactName(profile.fullName)} />
       <main id="main" className="flex-1">
