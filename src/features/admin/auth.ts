@@ -3,6 +3,7 @@ import "server-only";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 
+import { isSupabaseConfigured } from "@/lib/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server-client";
 
 export type AdminContext = {
@@ -20,6 +21,9 @@ export type AdminContext = {
  * request.
  */
 export const requireAdmin = cache(async (): Promise<AdminContext> => {
+  // Demo mode: the login page explains how to connect Supabase.
+  if (!isSupabaseConfigured) redirect("/admin/login");
+
   const supabase = await createSupabaseServerClient();
 
   const {
