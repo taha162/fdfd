@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" role="img">
+  <defs>
+    <pattern id="g" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#ffffff" stroke-opacity="0.04"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="900" fill="#0b0c0e"/>
+  <rect width="1200" height="900" fill="url(#g)"/>
+  <!-- three phone frames -->
+  <g fill="none" stroke="#a9b0b8" stroke-width="2">
+    <rect x="220" y="200" width="200" height="420" rx="20"/>
+    <rect x="500" y="200" width="200" height="420" rx="20"/>
+    <rect x="780" y="200" width="200" height="420" rx="20"/>
+  </g>
+  <!-- screen 1: list -->
+  <g fill="#7e858e" fill-opacity="0.5">
+    <rect x="244" y="240" width="152" height="56" rx="6"/>
+    <rect x="244" y="312" width="152" height="56" rx="6"/>
+    <rect x="244" y="384" width="152" height="56" rx="6"/>
+  </g>
+  <!-- screen 2: detail -->
+  <rect x="524" y="240" width="152" height="120" rx="6" fill="#7e858e" fill-opacity="0.5"/>
+  <g fill="#7e858e" fill-opacity="0.5">
+    <rect x="524" y="376" width="152" height="10" rx="2"/>
+    <rect x="524" y="398" width="120" height="10" rx="2"/>
+  </g>
+  <rect x="524" y="540" width="152" height="44" rx="8" fill="#31c4ae" fill-opacity="0.85"/>
+  <!-- screen 3: checkout -->
+  <g fill="#7e858e" fill-opacity="0.5">
+    <rect x="804" y="240" width="152" height="36" rx="6"/>
+    <rect x="804" y="292" width="152" height="36" rx="6"/>
+    <rect x="804" y="344" width="152" height="36" rx="6"/>
+  </g>
+  <rect x="804" y="540" width="152" height="44" rx="8" fill="none" stroke="#31c4ae" stroke-width="2"/>
+  <!-- flow arrows -->
+  <g stroke="#7e858e" stroke-width="1" stroke-dasharray="4 6" fill="none">
+    <path d="M420 410h80M700 410h80"/>
+  </g>
+  <g font-family="monospace" font-size="18" fill="#7e858e">
+    <text x="220" y="672">BROWSE</text>
+    <text x="500" y="672">ITEM DETAIL</text>
+    <text x="780" y="672">ORDER</text>
+    <text x="64" y="836">WIRE 01 — RESTAURANT APP FLOWS</text>
+  </g>
+  <g stroke="#7e858e" stroke-width="1.5">
+    <path d="M64 64h28M64 64v28M1136 64h-28M1136 64v28M64 836v-28M1136 836v-28M1136 836h-28" fill="none"/>
+  </g>
+</svg>

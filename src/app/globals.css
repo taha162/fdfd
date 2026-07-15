@@ -89,6 +89,11 @@
     }
   }
 
+  dialog::backdrop {
+    background: rgb(4 5 6 / 0.8);
+    backdrop-filter: blur(6px);
+  }
+
   @media (prefers-reduced-motion: reduce) {
     html {
       scroll-behavior: auto;

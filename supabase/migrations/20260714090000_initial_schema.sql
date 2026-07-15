@@ -112,7 +112,8 @@ create table public.certifications (
   id uuid primary key default gen_random_uuid(),
   title text not null check (char_length(title) between 1 and 160),
   issuer text not null check (char_length(issuer) between 1 and 120),
-  issue_date date not null,
+  -- Nullable: the source CV lists several certifications without dates.
+  issue_date date,
   expiry_date date,
   credential_id text,
   credential_url text,

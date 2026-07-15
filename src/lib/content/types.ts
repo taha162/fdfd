@@ -47,9 +47,11 @@ export const profileSchema = z.object({
   missionStatement: z.string(),
   location: z.string(),
   email: z.email(),
+  phone: z.string().nullable(),
   availability: z.string(),
   languages: z.array(z.object({ name: z.string(), level: z.string() })),
-  researchInterests: z.array(z.string()),
+  /** Current areas of study and practice, shown as "Current focus". */
+  focusAreas: z.array(z.string()),
   socials: socialLinksSchema,
   resumeUrl: z.string().nullable(),
 });
@@ -74,12 +76,27 @@ export const principleSchema = z.object({
 });
 export type Principle = z.infer<typeof principleSchema>;
 
+export const awardSchema = z.object({
+  title: z.string(),
+  issuer: z.string().nullable(),
+  year: z.string().nullable(),
+});
+export type Award = z.infer<typeof awardSchema>;
+
+export const workshopSchema = z.object({
+  title: z.string(),
+  organizer: z.string(),
+});
+export type Workshop = z.infer<typeof workshopSchema>;
+
 /** Keys of the `site_settings` table. */
 export const SETTING_KEYS = {
   profile: "profile",
   hero: "hero",
   metrics: "metrics",
   philosophy: "philosophy",
+  awards: "awards",
+  workshops: "workshops",
 } as const;
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -130,7 +147,8 @@ export const certificationSchema = z.object({
   id: z.string(),
   title: z.string(),
   issuer: z.string(),
-  issueDate: isoDate,
+  /** Null when the source CV lists no date — rendered without one. */
+  issueDate: isoDate.nullable(),
   expiryDate: isoDate.nullable(),
   credentialId: z.string().nullable(),
   credentialUrl: z.string().nullable(),

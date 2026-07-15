@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" role="img">
+  <defs>
+    <pattern id="g" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#ffffff" stroke-opacity="0.04"/>
+    </pattern>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#a9b0b8"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="900" fill="#0b0c0e"/>
+  <rect width="1200" height="900" fill="url(#g)"/>
+  <g fill="none" stroke="#a9b0b8" stroke-width="2">
+    <rect x="150" y="370" width="200" height="110" rx="6"/>
+    <rect x="500" y="370" width="200" height="110" rx="6"/>
+    <rect x="850" y="240" width="200" height="110" rx="6"/>
+    <rect x="850" y="500" width="200" height="110" rx="6"/>
+    <path d="M350 425H492" marker-end="url(#a)"/>
+    <path d="M700 405 L842 300" marker-end="url(#a)"/>
+    <path d="M700 445 L842 550" marker-end="url(#a)"/>
+  </g>
+  <g font-family="monospace" font-size="18" fill="#a9b0b8" text-anchor="middle">
+    <text x="250" y="418">TEACHER</text>
+    <text x="250" y="444">PUBLISHES</text>
+    <text x="600" y="418">SCHOOL</text>
+    <text x="600" y="444">APP</text>
+    <text x="950" y="288">HOMEWORK</text>
+    <text x="950" y="314">FEED</text>
+    <text x="950" y="548">ANNOUNCE-</text>
+    <text x="950" y="574">MENTS</text>
+  </g>
+  <circle cx="600" cy="370" r="6" fill="#31c4ae"/>
+  <g font-family="monospace" font-size="18" fill="#7e858e">
+    <text x="64" y="836">FLOW 01 — REMOTE SCHOOL COMMUNICATION</text>
+  </g>
+  <g stroke="#7e858e" stroke-width="1.5">
+    <path d="M64 64h28M64 64v28M1136 64h-28M1136 64v28M64 836v-28M1136 836v-28M1136 836h-28" fill="none"/>
+  </g>
+</svg>

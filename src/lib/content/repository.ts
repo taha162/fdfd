@@ -1,4 +1,5 @@
 import type {
+  Award,
   Certification,
   Education,
   Experience,
@@ -11,6 +12,7 @@ import type {
   ProjectDetail,
   ProjectSummary,
   Skill,
+  Workshop,
 } from "./types";
 
 /**
@@ -30,6 +32,8 @@ export interface ContentRepository {
   getHero(): Promise<HeroContent>;
   getMetrics(): Promise<Metric[]>;
   getPhilosophy(): Promise<Principle[]>;
+  getAwards(): Promise<Award[]>;
+  getWorkshops(): Promise<Workshop[]>;
   getSkills(): Promise<Skill[]>;
   getExperiences(): Promise<Experience[]>;
   getEducation(): Promise<Education[]>;

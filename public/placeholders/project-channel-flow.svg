@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" role="img">
+  <defs>
+    <pattern id="g" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#ffffff" stroke-opacity="0.04"/>
+    </pattern>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#a9b0b8"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="900" fill="#0b0c0e"/>
+  <rect width="1200" height="900" fill="url(#g)"/>
+  <g fill="none" stroke="#a9b0b8" stroke-width="2">
+    <rect x="160" y="250" width="220" height="100" rx="6"/>
+    <rect x="160" y="480" width="220" height="100" rx="6"/>
+    <rect x="520" y="360" width="220" height="110" rx="6"/>
+    <path d="M380 300 L512 390" marker-end="url(#a)"/>
+    <path d="M380 530 L512 440" marker-end="url(#a)"/>
+    <path d="M740 415 H880" marker-end="url(#a)"/>
+  </g>
+  <!-- students -->
+  <g fill="none" stroke="#31c4ae" stroke-width="2">
+    <circle cx="950" cy="380" r="16"/>
+    <circle cx="1000" cy="415" r="16"/>
+    <circle cx="950" cy="450" r="16"/>
+  </g>
+  <g font-family="monospace" font-size="18" fill="#a9b0b8" text-anchor="middle">
+    <text x="270" y="292">EXAM</text>
+    <text x="270" y="318">QUESTIONS</text>
+    <text x="270" y="522">STUDENT</text>
+    <text x="270" y="548">Q&amp;A</text>
+    <text x="630" y="408">TELEGRAM</text>
+    <text x="630" y="434">CHANNEL</text>
+  </g>
+  <g font-family="monospace" font-size="18" fill="#7e858e">
+    <text x="920" y="510">STUDENTS</text>
+    <text x="64" y="836">FLOW 02 — TUTORING CONTENT PIPELINE</text>
+  </g>
+  <g stroke="#7e858e" stroke-width="1.5">
+    <path d="M64 64h28M64 64v28M1136 64h-28M1136 64v28M64 836v-28M1136 836v-28M1136 836h-28" fill="none"/>
+  </g>
+</svg>

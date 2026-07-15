@@ -1,85 +1,94 @@
-import type { ContentRepository } from "./repository";
 import {
-  placeholderCertifications,
-  placeholderEducation,
-  placeholderExperiences,
-  placeholderGalleryCategories,
-  placeholderGalleryImages,
-  placeholderHero,
-  placeholderMetrics,
-  placeholderPhilosophy,
-  placeholderProfile,
-  placeholderProjects,
-  placeholderSkills,
-} from "./placeholders";
+  defaultAwards,
+  defaultCertifications,
+  defaultEducation,
+  defaultExperiences,
+  defaultGalleryCategories,
+  defaultGalleryImages,
+  defaultHero,
+  defaultMetrics,
+  defaultPhilosophy,
+  defaultProfile,
+  defaultProjects,
+  defaultSkills,
+  defaultWorkshops,
+} from "./content-data";
+import type { ContentRepository } from "./repository";
 import type { ProjectSummary } from "./types";
 
-function toSummary(
-  project: (typeof placeholderProjects)[number],
-): ProjectSummary {
+function toSummary(project: (typeof defaultProjects)[number]): ProjectSummary {
   const { id, slug, title, tagline, featured, technologies, coverImage } =
     project;
   return { id, slug, title, tagline, featured, technologies, coverImage };
 }
 
 /**
- * Demo-mode repository serving the placeholder dataset. Active whenever
- * Supabase env vars are absent; see `getContentRepository()`.
+ * Repository serving the CV-derived dataset from module scope. Active
+ * whenever Supabase env vars are absent — keeping local development and
+ * previews fully functional with zero external services.
  */
 export class StaticContentRepository implements ContentRepository {
   async getProfile() {
-    return placeholderProfile;
+    return defaultProfile;
   }
 
   async getHero() {
-    return placeholderHero;
+    return defaultHero;
   }
 
   async getMetrics() {
-    return placeholderMetrics;
+    return defaultMetrics;
   }
 
   async getPhilosophy() {
-    return placeholderPhilosophy;
+    return defaultPhilosophy;
+  }
+
+  async getAwards() {
+    return defaultAwards;
+  }
+
+  async getWorkshops() {
+    return defaultWorkshops;
   }
 
   async getSkills() {
-    return [...placeholderSkills];
+    return [...defaultSkills];
   }
 
   async getExperiences() {
-    return [...placeholderExperiences];
+    return [...defaultExperiences];
   }
 
   async getEducation() {
-    return [...placeholderEducation];
+    return [...defaultEducation];
   }
 
   async getCertifications() {
-    return [...placeholderCertifications];
+    return [...defaultCertifications];
   }
 
   async getProjectSummaries() {
-    return placeholderProjects.map(toSummary);
+    return defaultProjects.map(toSummary);
   }
 
   async getFeaturedProjects() {
-    return placeholderProjects.filter((p) => p.featured).map(toSummary);
+    return defaultProjects.filter((p) => p.featured).map(toSummary);
   }
 
   async getProjectBySlug(slug: string) {
-    return placeholderProjects.find((p) => p.slug === slug) ?? null;
+    return defaultProjects.find((p) => p.slug === slug) ?? null;
   }
 
   async getProjectSlugs() {
-    return placeholderProjects.map((p) => p.slug);
+    return defaultProjects.map((p) => p.slug);
   }
 
   async getGalleryCategories() {
-    return [...placeholderGalleryCategories];
+    return [...defaultGalleryCategories];
   }
 
   async getGalleryImages() {
-    return [...placeholderGalleryImages];
+    return [...defaultGalleryImages];
   }
 }

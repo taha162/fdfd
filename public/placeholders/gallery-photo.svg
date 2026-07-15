@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" role="img">
+  <defs>
+    <pattern id="g" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#ffffff" stroke-opacity="0.04"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="900" fill="#0b0c0e"/>
+  <rect width="1200" height="900" fill="url(#g)"/>
+  <g fill="none" stroke="#a9b0b8" stroke-width="2">
+    <rect x="440" y="290" width="320" height="240" rx="14"/>
+    <rect x="540" y="250" width="120" height="40" rx="8"/>
+  </g>
+  <circle cx="600" cy="410" r="70" fill="none" stroke="#a9b0b8" stroke-width="2"/>
+  <circle cx="600" cy="410" r="42" fill="none" stroke="#31c4ae" stroke-width="2"/>
+  <circle cx="710" cy="330" r="8" fill="none" stroke="#a9b0b8" stroke-width="2"/>
+  <g stroke="#7e858e" stroke-width="1" stroke-dasharray="4 6" fill="none">
+    <path d="M600 340v-40M600 480v40M530 410h-40M670 410h40"/>
+  </g>
+  <g font-family="monospace" font-size="18" fill="#7e858e" text-anchor="middle">
+    <text x="600" y="740">PHOTOGRAPHY · AWAITING UPLOAD</text>
+  </g>
+  <g stroke="#7e858e" stroke-width="1.5">
+    <path d="M64 64h28M64 64v28M1136 64h-28M1136 64v28M64 836v-28M1136 836v-28M1136 836h-28" fill="none"/>
+  </g>
+</svg>

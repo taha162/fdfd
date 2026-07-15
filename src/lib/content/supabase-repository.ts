@@ -6,13 +6,16 @@ import type { z } from "zod";
 import { getSupabasePublicClient } from "@/lib/supabase/public-client";
 
 import {
-  placeholderHero,
-  placeholderMetrics,
-  placeholderPhilosophy,
-  placeholderProfile,
-} from "./placeholders";
+  defaultAwards,
+  defaultHero,
+  defaultMetrics,
+  defaultPhilosophy,
+  defaultProfile,
+  defaultWorkshops,
+} from "./content-data";
 import type { ContentRepository } from "./repository";
 import {
+  awardSchema,
   certificationSchema,
   contentImageSchema,
   educationSchema,
@@ -27,6 +30,7 @@ import {
   projectSummarySchema,
   SETTING_KEYS,
   skillSchema,
+  workshopSchema,
   type ContentImage,
 } from "./types";
 
@@ -141,26 +145,18 @@ export class SupabaseContentRepository implements ContentRepository {
   }
 
   async getProfile() {
-    return this.getSetting(
-      SETTING_KEYS.profile,
-      profileSchema,
-      placeholderProfile,
-    );
+    return this.getSetting(SETTING_KEYS.profile, profileSchema, defaultProfile);
   }
 
   async getHero() {
-    return this.getSetting(
-      SETTING_KEYS.hero,
-      heroContentSchema,
-      placeholderHero,
-    );
+    return this.getSetting(SETTING_KEYS.hero, heroContentSchema, defaultHero);
   }
 
   async getMetrics() {
     return this.getSetting(
       SETTING_KEYS.metrics,
       metricSchema.array(),
-      placeholderMetrics,
+      defaultMetrics,
     );
   }
 
@@ -168,7 +164,23 @@ export class SupabaseContentRepository implements ContentRepository {
     return this.getSetting(
       SETTING_KEYS.philosophy,
       principleSchema.array(),
-      placeholderPhilosophy,
+      defaultPhilosophy,
+    );
+  }
+
+  async getAwards() {
+    return this.getSetting(
+      SETTING_KEYS.awards,
+      awardSchema.array(),
+      defaultAwards,
+    );
+  }
+
+  async getWorkshops() {
+    return this.getSetting(
+      SETTING_KEYS.workshops,
+      workshopSchema.array(),
+      defaultWorkshops,
     );
   }
 
@@ -378,20 +390,29 @@ export class SupabaseContentRepository implements ContentRepository {
       .order("sort_order");
 
     if (error) throw new Error(`gallery images read failed: ${error.message}`);
-    return data.map((row) => {
-      const category = row.gallery_categories as unknown as {
-        slug: string;
-      } | null;
-      return galleryImageSchema.parse({
+
+    interface GalleryImageRow {
+      id: string;
+      storage_path: string;
+      alt: string;
+      caption: string | null;
+      width: number;
+      height: number;
+      taken_at: string | null;
+      gallery_categories: { slug: string } | null;
+    }
+
+    return (data as unknown as GalleryImageRow[]).map((row) =>
+      galleryImageSchema.parse({
         id: row.id,
-        src: this.publicUrl(BUCKETS.gallery, row.storage_path as string),
+        src: this.publicUrl(BUCKETS.gallery, row.storage_path),
         alt: row.alt,
         caption: row.caption,
         width: row.width,
         height: row.height,
-        categorySlug: category?.slug ?? null,
+        categorySlug: row.gallery_categories?.slug ?? null,
         takenAt: row.taken_at,
-      });
-    });
+      }),
+    );
   }
 }

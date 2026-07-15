@@ -1,40 +1,41 @@
 -- ============================================================================
--- Seed — PLACEHOLDER content mirroring src/lib/content/placeholders.ts
+-- Seed — content extracted from the owner's CV (July 2026).
+-- Mirrors src/lib/content/content-data.ts; JSON keys are camelCase because
+-- they are validated against the Zod schemas in src/lib/content/types.ts.
 --
--- Replace every value below with real data extracted from the owner's CV
--- (or edit it later through the admin dashboard). JSON keys are camelCase
--- because they are validated against the Zod schemas in
--- src/lib/content/types.ts.
---
--- Note: project/gallery images are not seeded — upload media through the
--- admin dashboard so files land in Supabase Storage with correct dimensions.
+-- Project/gallery images are not seeded — upload media through the admin
+-- dashboard so files land in Supabase Storage with correct dimensions.
 -- ============================================================================
 
 insert into public.site_settings (key, value) values
 (
   'profile',
   '{
-    "fullName": "Your Name",
-    "headline": "Mechatronics Engineer",
-    "shortBio": "Mechatronics engineer working across embedded systems, robotics and control — turning precise requirements into reliable machines.",
-    "longBio": "This biography is placeholder copy awaiting the owner''s CV. It should describe the engineer''s background, the systems they have built, and the standards they hold their work to.",
-    "missionStatement": "Designing electromechanical systems where hardware, firmware and control software behave as one coherent machine.",
-    "location": "City, Country",
-    "email": "omegatronteam@gmail.com",
-    "availability": "Open to engineering opportunities",
+    "fullName": "Taha Jasim Mohammed Syala",
+    "headline": "Mechatronics Engineering Student & Multidisciplinary Designer",
+    "shortBio": "Mechatronics engineering student at the University of Mosul with a working remote design practice — editorial design, brand visuals, UI/UX and no-code apps — now building the engineering depth to design intelligent machines.",
+    "longBio": "I started working remotely in 2019, building Android apps with Sketchware — including a school app that kept homework and announcements flowing during the COVID-19 pandemic. That early start grew into a design practice: UI/UX projects in Adobe XD, brand and social visuals for clients across Mosul, and the complete production — layout, typography, visual identity — of the *Al-Bu''rah Engineering* magazine, published by the University of Mosul.\n\nIn late 2024 I began studying Mechatronics Engineering at the University of Mosul, bringing the discipline I learned in design — grids, hierarchy, intent — to circuits, code and mechanisms. I program in C++ and Python, and I''m most interested in the places where visual thinking and engineering precision overlap.\n\nAlongside my studies I run a free math-tutoring channel for preparatory-school students, because clear explanation is a skill worth practicing.",
+    "missionStatement": "Bringing a designer''s eye to engineering — and an engineer''s rigor to design.",
+    "location": "Mosul, Iraq",
+    "email": "tahajasim.info@gmail.com",
+    "phone": "+964 770 394 7744",
+    "availability": "Open to freelance design work and engineering collaborations",
     "languages": [
-      { "name": "English", "level": "Professional" },
-      { "name": "Second language", "level": "Native" }
+      { "name": "Arabic", "level": "Native" },
+      { "name": "English", "level": "B2" },
+      { "name": "Turkish", "level": "B2" },
+      { "name": "French", "level": "Basics" },
+      { "name": "German", "level": "Basics" }
     ],
-    "researchInterests": [
-      "Robot kinematics & motion control",
-      "Embedded real-time systems",
-      "Sensor fusion",
-      "Industrial automation"
+    "focusAreas": [
+      "Mechatronics engineering fundamentals",
+      "C++ & Python programming",
+      "Editorial & brand design",
+      "UI/UX design"
     ],
     "socials": {
-      "github": "https://github.com/your-handle",
-      "linkedin": "https://www.linkedin.com/in/your-handle"
+      "github": "https://github.com/taha162",
+      "linkedin": "https://www.linkedin.com/in/tjd162"
     },
     "resumeUrl": null
   }'::jsonb
@@ -42,199 +43,244 @@ insert into public.site_settings (key, value) values
 (
   'hero',
   '{
-    "eyebrow": "Portfolio / Engineering Index",
-    "specialties": ["Robotics", "Embedded Systems", "Control Engineering", "CAD & Simulation"]
+    "eyebrow": "Mechatronics Engineering · University of Mosul",
+    "specialties": ["Graphic Design", "UI/UX", "No-Code Apps", "C++ & Python"]
   }'::jsonb
 ),
 (
   'metrics',
   '[
-    { "label": "Engineering projects", "value": "12+", "hint": "Across robotics, embedded and automation" },
-    { "label": "Years building systems", "value": "4", "hint": "Hands-on hardware and software" },
-    { "label": "Disciplines integrated", "value": "3", "hint": "Mechanical · Electrical · Software" },
-    { "label": "Certifications", "value": "5", "hint": "Professional and academic" }
+    { "label": "Years working remotely", "value": "7", "hint": "Freelance design & development since 2019" },
+    { "label": "Client brands served", "value": "6+", "hint": "Editorial, identity and social media work" },
+    { "label": "Courses & certifications", "value": "12", "hint": "From AI fundamentals to design tooling" },
+    { "label": "Languages", "value": "5", "hint": "Arabic · English · Turkish · French · German" }
   ]'::jsonb
 ),
 (
   'philosophy',
   '[
-    { "title": "Precision before polish", "description": "A system that measures well is worth more than one that demos well. Tolerances, budgets and failure modes are decided before aesthetics." },
-    { "title": "Design for the failure case", "description": "Every actuator stalls, every sensor drifts, every link drops. Good machines are defined by how they behave when that happens." },
-    { "title": "Simplicity is a spec", "description": "Part count, code paths and interfaces are budgets. Anything that can be removed without losing capability gets removed." },
-    { "title": "Document like a teammate", "description": "Schematics, commit messages and test procedures are written for the next engineer — including a future version of yourself." }
+    { "title": "Design with intent", "description": "Every element must earn its place — in a magazine spread or a mechanism. If it has no purpose, it goes." },
+    { "title": "Learn by shipping", "description": "Real projects with real users teach faster than tutorials. Ship, listen, iterate." },
+    { "title": "Clarity is a feature", "description": "Whether tutoring math or presenting a design, the work isn''t finished until someone else understands it." },
+    { "title": "Fundamentals compound", "description": "Typography grids, control theory, clean syntax — mastering basics makes every later skill cheaper to learn." }
+  ]'::jsonb
+),
+(
+  'awards',
+  '[
+    { "title": "Honored for academic excellence, final year of high school", "issuer": "Nineveh Directorate of Education", "year": "2024" },
+    { "title": "Full exemption from final exams, fifth preparatory", "issuer": null, "year": "2023" },
+    { "title": "1st place, Turkish language course", "issuer": null, "year": "2022" }
+  ]'::jsonb
+),
+(
+  'workshops',
+  '[
+    { "title": "Virtual Youth Lead Dialogue", "organizer": "United Nations" },
+    { "title": "The Design Journey: From Sketch to Interactive Prototype", "organizer": "GDG Al-Iraqia" },
+    { "title": "Introduction to IELTS", "organizer": "The Station" },
+    { "title": "Emotional Intelligence", "organizer": "Y.S.P. Organization" }
   ]'::jsonb
 )
 on conflict (key) do nothing;
 
 insert into public.skills (category, name, level, sort_order) values
-('Programming', 'C / C++ (embedded)', 90, 0),
-('Programming', 'Python', 85, 1),
-('Programming', 'MATLAB / Simulink', 80, 2),
-('Programming', 'TypeScript', 60, 3),
-('Embedded & Control', 'STM32 / ARM Cortex-M', 85, 0),
-('Embedded & Control', 'RTOS (FreeRTOS)', 75, 1),
-('Embedded & Control', 'PID & state-space control', 80, 2),
-('Embedded & Control', 'CAN / SPI / I²C / UART', 85, 3),
-('Robotics', 'ROS 2', 75, 0),
-('Robotics', 'Kinematics & trajectory planning', 70, 1),
-('Robotics', 'Computer vision (OpenCV)', 65, 2),
-('Design & Simulation', 'SolidWorks', 85, 0),
-('Design & Simulation', 'Fusion 360', 75, 1),
-('Design & Simulation', 'PCB design (KiCad / Altium)', 70, 2),
-('Design & Simulation', 'FEA fundamentals', 60, 3),
-('Engineering Practices', 'Version control (Git)', null, 0),
-('Engineering Practices', 'Test & validation procedures', null, 1),
-('Engineering Practices', 'Technical documentation', null, 2);
+('Design', 'Adobe Illustrator', null, 0),
+('Design', 'Adobe XD', null, 1),
+('Design', 'Adobe InDesign', null, 2),
+('Design', 'Canva', null, 3),
+('Programming', 'C++', null, 0),
+('Programming', 'Python', null, 1),
+('Media', 'Photography', null, 0),
+('Media', 'Photo editing', null, 1),
+('Media', 'Video editing (basics)', null, 2),
+('Productivity', 'Microsoft Word', null, 0),
+('Productivity', 'Microsoft PowerPoint', null, 1),
+('Productivity', 'Microsoft Excel', null, 2),
+('Professional', 'Team leadership', null, 0),
+('Professional', 'Effective communication', null, 1),
+('Professional', 'Teamwork & collaboration', null, 2),
+('Professional', 'Emotional intelligence', null, 3),
+('Professional', 'Problem solving', null, 4);
 
 insert into public.experiences
   (kind, role, organization, location, start_date, end_date, summary, highlights, technologies, sort_order)
 values
 (
   'work',
-  'Mechatronics Engineer',
-  'Placeholder Robotics Co.',
-  'City, Country',
-  '2024-06-01',
+  'Graphic Designer',
+  'Freelance (Remote)',
+  'Mosul, Iraq',
+  '2023-07-01',
   null,
-  'Placeholder position awaiting CV data. Describe ownership: the subsystem designed, the team size, and the measurable outcome.',
+  'Independent design practice covering editorial production, posters and social media visuals.',
   array[
-    'Owned an electromechanical subsystem from requirements through validation.',
-    'Reduced a key cycle-time or error metric — quantify it from the CV.',
-    'Wrote firmware and test procedures adopted by the wider team.'
+    'Designed and fully produced the Al-Bu''rah Engineering magazine — layout, typography and visual identity — published by the University of Mosul.',
+    'Delivered posters and social media visuals for clients including Shams Al-Adab, Mustafa''s Math, Hosh Al-Khan, DDM Channel and Alajwad Honey.'
   ],
-  array['STM32', 'C++', 'ROS 2', 'SolidWorks'],
+  array['Adobe InDesign', 'Adobe Illustrator', 'Canva'],
   0
 ),
 (
-  'internship',
-  'Engineering Intern',
-  'Placeholder Automation GmbH',
-  'City, Country',
-  '2023-06-01',
-  '2023-09-01',
-  'Placeholder internship awaiting CV data. Interns rarely own systems — describe the contribution and what was learned instead.',
-  array[
-    'Instrumented a test rig and automated its data collection.',
-    'Assisted commissioning of a production line cell.'
-  ],
-  array['Python', 'PLC', 'Sensors'],
+  'work',
+  'UI Designer',
+  'Freelance (Remote)',
+  null,
+  '2022-01-01',
+  '2023-02-01',
+  'Designed UI/UX projects in Adobe XD, including a complete interface concept for the Anas Chicken restaurant brand.',
+  array[]::text[],
+  array['Adobe XD'],
   1
 ),
 (
-  'volunteer',
-  'Robotics Team Lead',
-  'University Robotics Society',
+  'work',
+  'No-Code Android Developer',
+  'Freelance (Remote)',
   null,
-  '2022-09-01',
-  '2024-05-01',
-  'Placeholder leadership entry awaiting CV data — competitions, team size, results.',
+  '2019-07-01',
+  '2022-05-01',
+  'Built multiple Android applications with Sketchware.',
   array[
-    'Led a multidisciplinary student team through a full build season.',
-    'Placed in a national or international competition — cite the real result.'
+    'Developed a school app used to deliver homework and announcements remotely during the COVID-19 pandemic.'
   ],
-  array['Arduino', 'CAD', 'Project management'],
+  array['Sketchware', 'Android'],
   2
+),
+(
+  'work',
+  'Microsoft Office Specialist',
+  'Freelance (Remote)',
+  null,
+  '2019-06-01',
+  null,
+  'Produce reports, documents and presentations for clients using Microsoft Word and PowerPoint.',
+  array[]::text[],
+  array['Microsoft Word', 'Microsoft PowerPoint'],
+  3
+),
+(
+  'volunteer',
+  'Math Tutor',
+  'Telegram community channel',
+  null,
+  '2024-10-01',
+  null,
+  'Run a free channel supporting sixth-preparatory students in mathematics — practice exam questions, answering inquiries and final-exam guidance.',
+  array[]::text[],
+  array[]::text[],
+  4
 );
 
 insert into public.education
   (institution, degree, field, location, start_date, end_date, details, sort_order)
 values
 (
-  'University Name',
-  'B.Sc. Mechatronics Engineering',
-  'Mechatronics',
-  'City, Country',
-  '2020-09-01',
-  '2024-06-01',
-  'Placeholder — add GPA/honours if strong, thesis title, and the most relevant coursework (control theory, embedded systems, machine design).',
+  'University of Mosul',
+  'B.Sc. Mechatronics Engineering (in progress)',
+  'Mechatronics Engineering',
+  'Mosul, Iraq',
+  '2024-11-01',
+  null,
+  'Studying the integration of mechanical, electrical and software systems — with C++ and Python as working languages.',
   0
+),
+(
+  'Nineveh Secondary School for Superior Students',
+  'Secondary education',
+  '',
+  'Mosul, Iraq',
+  '2018-10-01',
+  '2024-10-01',
+  'Honored by the Nineveh Directorate of Education for academic excellence in the final year (2024). Awarded full exemption from final exams in fifth preparatory (2023).',
+  1
 );
 
 insert into public.certifications (title, issuer, issue_date, sort_order) values
-('Placeholder Certification Title', 'Issuing Organization', '2024-01-01', 0),
-('Second Placeholder Certification', 'Issuing Organization', '2023-06-01', 1);
+('TOT Course (40 hrs)', 'Meshkat Education', null, 0),
+('Elements of AI for Business (4 weeks)', 'University of Helsinki', null, 1),
+('Youth Lead Dialogue — Virtual Participation', 'United Nations', null, 2),
+('Turkish Language Course (72 hrs)', 'Turkmen Brotherhood Club', null, 3),
+('English Language Course (40 hrs)', 'Dar Al-Hikma Center', null, 4),
+('Introduction to Adobe Illustrator (20 hrs)', 'Mosul Space', null, 5),
+('MS Office Course (20 hrs)', 'C.G.T.', null, 6),
+('MS Excel Course (20 hrs)', 'Y.S.P.', null, 7),
+('Digital Marketing Fundamentals', 'Workshop certificate', null, 8),
+('Basics of German Language (2 weeks)', 'I.V.O.', null, 9),
+('Engineering Sustainability Competition — Participation', 'University of Mosul', null, 10),
+('“Noor Art” Magazine — Participation', 'Noor Art Magazine', null, 11);
 
 insert into public.projects
   (slug, title, tagline, status, featured, problem, solution, architecture, challenges,
    lessons_learned, technologies, github_url, metrics, sort_order)
 values
 (
-  'six-axis-robotic-arm',
-  'Six-Axis Robotic Arm',
-  'Desktop-scale manipulator with closed-loop joint control and a custom motion planner.',
+  'al-burah-engineering-magazine',
+  'Al-Bu''rah Engineering Magazine',
+  'Complete editorial production of a university engineering magazine — layout, typography and visual identity.',
   'published',
   true,
-  E'Placeholder project awaiting CV data.\n\nDescribe the constraint that made this hard: payload target, repeatability requirement, budget ceiling, or timeline.',
-  'Describe the system that was built: mechanical architecture, actuation choices, control topology and how the pieces communicate.',
-  E'- **Mechanical** — placeholder for the joint/link design decisions\n- **Electronics** — placeholder for the driver and sensing architecture\n- **Firmware** — placeholder for the control loop structure and rates\n- **Software** — placeholder for the planning and UI layer',
-  'Describe the hardest problem honestly — resonance, backlash, thermal drift, EMI — and how it was diagnosed and resolved.',
-  'The lesson a senior engineer would take away. What would be designed differently next time?',
-  array['STM32', 'C++', 'ROS 2', 'SolidWorks', 'CAN bus'],
-  'https://github.com/your-handle/placeholder-arm',
-  '[
-    { "label": "Repeatability", "value": "±0.1", "hint": "mm, measured at full reach" },
-    { "label": "Control loop", "value": "1 kHz", "hint": "per-joint closed loop" },
-    { "label": "Payload", "value": "0.5 kg", "hint": "continuous at rated speed" }
-  ]'::jsonb,
+  E'A university engineering magazine has to make dense technical material readable — and look credible enough to represent the institution in print. The University of Mosul needed a complete, publication-ready production, not just decorated pages.\n\n*Detailed production notes and visuals for this case study will be added by the owner.*',
+  'Designed and fully produced the *Al-Bu''rah Engineering* magazine end-to-end: page architecture, typographic system, and the visual identity that ties issues together. Every spread was built for reading rhythm first — grids, hierarchy and whitespace doing the work instead of ornament.',
+  E'- **Layout system** — a consistent grid governing feature articles, columns and imagery\n- **Typography** — a restrained type hierarchy tuned for technical content\n- **Visual identity** — cover language, section markers and recurring motifs that survive across issues',
+  'Editorial production is systems engineering with deadlines: many contributors, inconsistent source material, and a fixed print date. The grid and style rules had to absorb that variability without each page becoming a one-off design.',
+  'A design system is only as good as its worst page under deadline pressure. Building constraints early — grids, styles, templates — is what keeps quality uniform when time runs out.',
+  array['Adobe InDesign', 'Adobe Illustrator', 'Editorial design', 'Typography'],
+  null,
+  '[]'::jsonb,
   0
 ),
 (
-  'autonomous-line-inspection-rover',
-  'Autonomous Inspection Rover',
-  'Vision-guided rover for automated inspection with on-board anomaly detection.',
+  'remote-school-app',
+  'Remote School App',
+  'A no-code Android app that kept homework and announcements flowing to students during the COVID-19 pandemic.',
   'published',
   true,
-  'Placeholder — the inspection task, environment constraints and why manual inspection fell short.',
-  'Placeholder — chassis design, sensing stack, navigation approach and the inspection pipeline.',
-  E'- **Locomotion** — placeholder\n- **Perception** — placeholder\n- **Navigation** — placeholder\n- **Reporting** — placeholder',
-  'Placeholder — lighting variance, wheel slip, battery budget…',
-  'Placeholder.',
-  array['Raspberry Pi', 'Python', 'OpenCV', 'Fusion 360'],
+  'When schools closed during the COVID-19 pandemic, teachers had no reliable channel to distribute homework and announcements to students at home.',
+  E'Built an Android app with Sketchware that delivered homework and announcements remotely — a working communication line between school and students, shipped with no-code tooling and real-world constraints.\n\n*Detailed production notes and visuals for this case study will be added by the owner.*',
+  E'- **Client** — native Android app assembled in Sketchware\n- **Distribution** — direct APK delivery to students'' devices\n- **Content flow** — teachers publish; students receive homework and announcements in-app',
+  'Shipping for users with mixed devices and limited connectivity meant favoring simplicity: fewer screens, lightweight payloads, and an interface a first-time smartphone user could navigate.',
+  'Tools matter less than outcomes. A no-code stack was the fastest responsible path to solving an urgent, real problem — engineering judgment is choosing it deliberately.',
+  array['Sketchware', 'Android'],
   null,
-  '[
-    { "label": "Coverage rate", "value": "3×", "hint": "vs. manual inspection baseline" },
-    { "label": "Detection precision", "value": "94%", "hint": "on the validation set" }
-  ]'::jsonb,
+  '[]'::jsonb,
   1
 ),
 (
-  'precision-motion-test-bench',
-  'Precision Motion Test Bench',
-  'Instrumented rig for characterizing actuators — automated sweeps, live telemetry, repeatable reports.',
+  'anas-chicken-app-ui',
+  'Anas Chicken — App UI Concept',
+  'A complete restaurant-brand interface concept designed in Adobe XD.',
   'published',
   true,
-  'Placeholder — why ad-hoc actuator testing produced unreliable, unrepeatable data.',
-  'Placeholder — fixture design, sensing chain, automation firmware and the reporting pipeline.',
-  E'- **Fixture** — placeholder\n- **DAQ** — placeholder\n- **Automation** — placeholder',
-  'Placeholder — calibration drift, noise floor, synchronization.',
-  'Placeholder.',
-  array['STM32', 'C', 'Python', 'KiCad'],
-  'https://github.com/your-handle/placeholder-bench',
-  '[
-    { "label": "Measurement noise", "value": "-40 dB", "hint": "after shielding redesign" },
-    { "label": "Test throughput", "value": "8×", "hint": "vs. manual characterization" }
-  ]'::jsonb,
+  'A restaurant brand needs an app interface that feels as considered as its food — clear menus, fast ordering paths and a visual language customers recognize.',
+  E'Designed the full UI/UX concept for Anas Chicken in Adobe XD: screen flows, component styling and interaction states, organized as a coherent design file rather than isolated mockups.\n\n*Detailed production notes and visuals for this case study will be added by the owner.*',
+  E'- **Flows** — browsing, item detail and ordering paths mapped before pixels\n- **Components** — reusable cards, buttons and list patterns across screens\n- **Brand layer** — color and type choices carrying the restaurant''s identity',
+  'Food imagery competes with UI for attention. The layout had to give photography room while keeping actions — ordering, navigation — unmistakably primary.',
+  'Interface design is prioritization made visible: when everything is prominent, nothing is. Deciding what loses is the real design work.',
+  array['Adobe XD', 'UI/UX'],
+  null,
+  '[]'::jsonb,
   2
 ),
 (
-  'smart-greenhouse-controller',
-  'Smart Greenhouse Controller',
-  'Distributed climate control with sensor fusion and fail-safe actuation.',
-  'draft',
+  'math-tutoring-channel',
+  'Math Tutoring Channel',
+  'A free Telegram channel guiding sixth-preparatory students through mathematics and final-exam preparation.',
+  'published',
   false,
-  'Placeholder.',
-  'Placeholder.',
-  '- placeholder',
-  'Placeholder.',
-  'Placeholder.',
-  array['ESP32', 'C++', 'MQTT', 'PCB design'],
+  'Sixth-preparatory students face high-stakes final exams, and many lack access to structured practice material and someone to answer questions.',
+  'Run a free Telegram channel (since October 2024) providing practice exam questions, direct answers to students'' inquiries, and structured guidance for final-exam preparation.',
+  E'- **Content** — curated practice questions matched to the exam syllabus\n- **Support** — direct Q&A with students\n- **Cadence** — guidance paced to the school year and exam calendar',
+  'Teaching at a distance means every explanation must stand on its own — no whiteboard, no follow-up guaranteed. Clarity has to be engineered into each post.',
+  'Explaining something simply is the strongest test of understanding it. Tutoring sharpens the same communication skills engineering documentation demands.',
+  array['Telegram', 'Education'],
   null,
   '[]'::jsonb,
   3
 );
 
 insert into public.gallery_categories (slug, name, description, sort_order) values
-('robotics', 'Robotics', 'Manipulators, rovers and their subsystems.', 0),
-('electronics', 'Electronics', 'Boards, wiring and bring-up benches.', 1),
-('cad', 'CAD & Simulation', 'Models, drawings and analysis results.', 2),
-('workshop', 'Workshop', 'Fabrication, assembly and test in progress.', 3);
+('editorial', 'Editorial', 'Magazine spreads, layout systems and print production.', 0),
+('brand-posters', 'Brand & Posters', 'Posters, social media visuals and identity work for clients.', 1),
+('ui-ux', 'UI/UX', 'Interface concepts and interactive prototypes.', 2),
+('photography', 'Photography', 'Photography and photo editing work.', 3);
