@@ -23,10 +23,11 @@
   --color-ink-secondary: #a9b0b8;
   --color-ink-muted: #7e858e;
 
-  /* Accent — calibrated teal, used only for state, emphasis and focus */
-  --color-accent: #31c4ae;
-  --color-accent-bright: #5fe3ce;
-  --color-accent-ink: #062822;
+  /* Accent — deep luxury technology purple, used only for state, emphasis
+     and focus. `-ink` is the near-black violet used for text ON the accent. */
+  --color-accent: #8b5cf6;
+  --color-accent-bright: #a78bfa;
+  --color-accent-ink: #17072e;
 
   /* Status */
   --color-danger: #e5695e;
@@ -164,7 +165,7 @@
   background: radial-gradient(
     ellipse 55% 42% at calc(15% + var(--journey) * 60%)
       calc(10% + var(--journey) * 70%),
-    rgb(49 196 174 / 0.07),
+    rgb(139 92 246 / 0.08),
     transparent 70%
   );
 }
@@ -183,7 +184,7 @@
   transition: opacity 0.8s var(--ease-precise);
   background: radial-gradient(
     240px circle at var(--pointer-x, 50%) var(--pointer-y, 50%),
-    rgb(49 196 174 / 0.05),
+    rgb(139 92 246 / 0.06),
     transparent 70%
   );
 }

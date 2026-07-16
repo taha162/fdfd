@@ -23,7 +23,7 @@ export function HeroFallback() {
           transform="rotate(-60 200 200)"
         />
       </g>
-      <g fill="none" stroke="#31c4ae" strokeOpacity="0.55" strokeWidth="1.25">
+      <g fill="none" stroke="#8b5cf6" strokeOpacity="0.55" strokeWidth="1.25">
         <polygon points="200,110 278,155 278,245 200,290 122,245 122,155" />
         <path d="M200 110v180M122 155l156 90M278 155l-156 90" />
       </g>

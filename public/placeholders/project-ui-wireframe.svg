@@ -24,14 +24,14 @@
     <rect x="524" y="376" width="152" height="10" rx="2"/>
     <rect x="524" y="398" width="120" height="10" rx="2"/>
   </g>
-  <rect x="524" y="540" width="152" height="44" rx="8" fill="#31c4ae" fill-opacity="0.85"/>
+  <rect x="524" y="540" width="152" height="44" rx="8" fill="#8b5cf6" fill-opacity="0.85"/>
   <!-- screen 3: checkout -->
   <g fill="#7e858e" fill-opacity="0.5">
     <rect x="804" y="240" width="152" height="36" rx="6"/>
     <rect x="804" y="292" width="152" height="36" rx="6"/>
     <rect x="804" y="344" width="152" height="36" rx="6"/>
   </g>
-  <rect x="804" y="540" width="152" height="44" rx="8" fill="none" stroke="#31c4ae" stroke-width="2"/>
+  <rect x="804" y="540" width="152" height="44" rx="8" fill="none" stroke="#8b5cf6" stroke-width="2"/>
   <!-- flow arrows -->
   <g stroke="#7e858e" stroke-width="1" stroke-dasharray="4 6" fill="none">
     <path d="M420 410h80M700 410h80"/>

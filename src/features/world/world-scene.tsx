@@ -10,13 +10,13 @@ import {
   Drone,
   EnergyCore,
   GearTrain,
-  Gyroscope,
+  HeroReactor,
   RoboticArm,
 } from "./models";
 
 const BG = "#0b0c0e";
 const LINE = "#a9b0b8";
-const ACCENT = "#31c4ae";
+const ACCENT = "#8b5cf6";
 
 /** Deterministic dust volume between two depths (stable across renders). */
 function dustPoints(
@@ -183,7 +183,7 @@ export function WorldScene({ instant, coarse }: WorldSceneProps) {
         const props = { animate };
         return (
           <group key={station.y} position={[x, station.y, 0]}>
-            {index === 0 && <Gyroscope {...props} />}
+            {index === 0 && <HeroReactor {...props} />}
             {index === 1 && <GearTrain {...props} />}
             {index === 2 && <RoboticArm {...props} />}
             {index === 3 && <Drone {...props} />}

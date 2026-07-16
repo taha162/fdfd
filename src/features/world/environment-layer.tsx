@@ -5,6 +5,8 @@ import { useEffect, useState } from "react";
 
 import { Atmosphere } from "@/components/layout/atmosphere";
 
+import { WebglBoundary } from "./webgl-boundary";
+
 // Three.js loads only after hydration — never in the critical path.
 const WorldCanvas = dynamic(() => import("./world-canvas"), {
   ssr: false,
@@ -16,7 +18,9 @@ const WorldCanvas = dynamic(() => import("./world-canvas"), {
  *
  *  1. Server render / first paint / JS disabled → CSS Atmosphere.
  *  2. WebGL unavailable                         → CSS Atmosphere, permanently.
- *  3. WebGL available                           → the persistent 3D world.
+ *  3. WebGL available                           → the persistent 3D world,
+ *     wrapped in an error boundary that reverts to the Atmosphere if the GPU
+ *     layer throws (mobile GPU / Safari safety net).
  *
  * Reduced-motion users keep the world — the camera simply jumps instead of
  * flying (handled inside the scene), per the instant-camera contract.
@@ -26,8 +30,7 @@ export function EnvironmentLayer() {
 
   useEffect(() => {
     // Deferred a tick so detection never blocks first paint. setTimeout
-    // (not rAF) so background-opened tabs still mount the world — its
-    // rAF-driven frameloop stays idle until the tab becomes visible anyway.
+    // (not rAF) so background-opened tabs still mount the world.
     const timer = window.setTimeout(() => {
       try {
         const probe = document.createElement("canvas");
@@ -42,5 +45,9 @@ export function EnvironmentLayer() {
   }, []);
 
   if (!webglSupported) return <Atmosphere />;
-  return <WorldCanvas />;
+  return (
+    <WebglBoundary fallback={<Atmosphere />}>
+      <WorldCanvas />
+    </WebglBoundary>
+  );
 }

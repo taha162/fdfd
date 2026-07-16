@@ -13,7 +13,7 @@
   </g>
   <path d="M600 180v480" stroke="#7e858e" stroke-width="1" stroke-dasharray="4 6"/>
   <!-- column grid, left page -->
-  <g stroke="#31c4ae" stroke-width="1" stroke-opacity="0.6">
+  <g stroke="#8b5cf6" stroke-width="1" stroke-opacity="0.6">
     <path d="M280 220v400M380 220v400M440 220v400M540 220v400"/>
   </g>
   <!-- text blocks -->
@@ -26,7 +26,7 @@
     <rect x="660" y="440" width="260" height="10" rx="2"/>
     <rect x="660" y="462" width="200" height="10" rx="2"/>
   </g>
-  <rect x="660" y="560" width="100" height="8" rx="2" fill="#31c4ae"/>
+  <rect x="660" y="560" width="100" height="8" rx="2" fill="#8b5cf6"/>
   <g font-family="monospace" font-size="18" fill="#7e858e">
     <text x="240" y="712">BASELINE GRID · 12PT — MARGINS 18MM</text>
     <text x="64" y="836">SHEET 01 — EDITORIAL LAYOUT SYSTEM</text>

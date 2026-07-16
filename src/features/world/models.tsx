@@ -10,8 +10,8 @@ import { makeGearGeometry } from "./gear-geometry";
 // Palette — mirrors the site tokens so the world stays on-brand.
 const STEEL = "#9aa2ab";
 const DARK = "#14171b";
-const ACCENT = "#31c4ae";
-const ACCENT_DIM = "#1f7d70";
+const ACCENT = "#8b5cf6";
+const ACCENT_DIM = "#4c2d8f";
 
 /** Shared PBR knobs for brushed-metal surfaces. */
 const METAL = { metalness: 0.9, roughness: 0.34 } as const;
@@ -23,48 +23,160 @@ type ModelProps = {
 };
 
 /* ─────────────────────────────────────────────────────────────────────────────
-   MECHATRONICS · precision gyroscope — three counter-rotating gimbals around a
-   machined core. The signature hero object.
+   MECHATRONICS · the hero reactor — a machined containment housing, three
+   segmented counter-rotating gimbals with visible pivots, a caged faceted
+   energy core, and a ring of orbiting nodes. The signature centerpiece.
    ───────────────────────────────────────────────────────────────────────────── */
-export function Gyroscope({ animate }: ModelProps) {
-  const outer = useRef<Group>(null);
-  const mid = useRef<Group>(null);
-  const inner = useRef<Group>(null);
-  const core = useRef<Mesh>(null);
 
-  useFrame((_, delta) => {
-    if (!animate) return;
-    if (outer.current) outer.current.rotation.z += delta * 0.25;
-    if (mid.current) mid.current.rotation.x += delta * -0.4;
-    if (inner.current) inner.current.rotation.y += delta * 0.55;
-    if (core.current) core.current.rotation.y += delta * 0.7;
+/** Evenly spaced positions on a circle in the XY plane. */
+function ringPositions(
+  count: number,
+  radius: number,
+): [number, number, number][] {
+  return Array.from({ length: count }, (_, i) => {
+    const a = (i / count) * Math.PI * 2;
+    return [Math.cos(a) * radius, Math.sin(a) * radius, 0];
   });
+}
+
+export function HeroReactor({ animate }: ModelProps) {
+  const housing = useRef<Group>(null);
+  const gimbalOuter = useRef<Group>(null);
+  const gimbalMid = useRef<Group>(null);
+  const gimbalInner = useRef<Group>(null);
+  const core = useRef<Mesh>(null);
+  const cage = useRef<Mesh>(null);
+  const satellites = useRef<Group>(null);
+
+  const bolts = useMemo(() => ringPositions(12, 1.98), []);
+  const nodes = useMemo(() => ringPositions(8, 2.35), []);
+
+  useFrame((state, delta) => {
+    if (!animate) return;
+    const t = state.clock.elapsedTime;
+    if (housing.current) housing.current.rotation.z -= delta * 0.06;
+    if (gimbalOuter.current) gimbalOuter.current.rotation.z += delta * 0.3;
+    if (gimbalMid.current) gimbalMid.current.rotation.x += delta * -0.45;
+    if (gimbalInner.current) gimbalInner.current.rotation.y += delta * 0.6;
+    if (satellites.current) satellites.current.rotation.z += delta * 0.22;
+    if (cage.current) cage.current.rotation.y -= delta * 0.35;
+    if (core.current) {
+      core.current.rotation.y += delta * 0.7;
+      core.current.scale.setScalar(1 + Math.sin(t * 1.8) * 0.05);
+    }
+  });
+
+  const pivot = (
+    <mesh castShadow>
+      <sphereGeometry args={[0.09, 16, 16]} />
+      <meshStandardMaterial color={STEEL} {...METAL} />
+    </mesh>
+  );
 
   return (
     <group>
-      <group ref={outer}>
+      {/* Containment housing — a beveled ring studded with bolts. Physical
+          clearcoat gives it a machined, anodised sheen. */}
+      <group ref={housing}>
         <mesh castShadow>
-          <torusGeometry args={[1.7, 0.06, 16, 96]} />
-          <meshStandardMaterial color={STEEL} {...METAL} />
+          <torusGeometry args={[1.95, 0.09, 20, 120]} />
+          <meshPhysicalMaterial
+            color="#6f7681"
+            metalness={0.95}
+            roughness={0.28}
+            clearcoat={0.6}
+            clearcoatRoughness={0.3}
+          />
         </mesh>
-        <group ref={mid} rotation={[Math.PI / 2, 0, 0]}>
-          <mesh castShadow>
-            <torusGeometry args={[1.4, 0.055, 16, 96]} />
-            <meshStandardMaterial color={STEEL} {...METAL} />
+        {bolts.map(([x, y, z]) => (
+          <mesh key={`${x},${y}`} position={[x, y, z]} castShadow>
+            <cylinderGeometry args={[0.05, 0.05, 0.22, 6]} />
+            <meshStandardMaterial
+              color={ACCENT}
+              emissive={ACCENT_DIM}
+              emissiveIntensity={0.4}
+              metalness={0.6}
+              roughness={0.35}
+            />
           </mesh>
-          <group ref={inner} rotation={[0, 0, Math.PI / 2]}>
+        ))}
+      </group>
+
+      {/* Orbiting nodes on a wider ring. */}
+      <group ref={satellites}>
+        {nodes.map(([x, y, z], i) => (
+          <mesh key={`${x},${y}`} position={[x, y, z]} castShadow>
+            <octahedronGeometry args={[i % 2 === 0 ? 0.09 : 0.06, 0]} />
+            <meshStandardMaterial
+              color={ACCENT}
+              emissive={ACCENT}
+              emissiveIntensity={0.7}
+              toneMapped={false}
+            />
+          </mesh>
+        ))}
+      </group>
+
+      {/* Three segmented gimbals with pivot hardware at their axes. */}
+      <group ref={gimbalOuter}>
+        <mesh castShadow>
+          <torusGeometry args={[1.65, 0.05, 16, 100]} />
+          <meshPhysicalMaterial
+            color={STEEL}
+            metalness={0.92}
+            roughness={0.3}
+            clearcoat={0.5}
+          />
+        </mesh>
+        <group position={[1.65, 0, 0]}>{pivot}</group>
+        <group position={[-1.65, 0, 0]}>{pivot}</group>
+
+        <group ref={gimbalMid} rotation={[Math.PI / 2, 0, 0]}>
+          <mesh castShadow>
+            <torusGeometry args={[1.35, 0.045, 16, 100]} />
+            <meshPhysicalMaterial
+              color={STEEL}
+              metalness={0.92}
+              roughness={0.3}
+              clearcoat={0.5}
+            />
+          </mesh>
+          <group position={[1.35, 0, 0]}>{pivot}</group>
+          <group position={[-1.35, 0, 0]}>{pivot}</group>
+
+          <group ref={gimbalInner} rotation={[0, 0, Math.PI / 2]}>
             <mesh castShadow>
-              <torusGeometry args={[1.1, 0.05, 16, 96]} />
-              <meshStandardMaterial color={STEEL} {...METAL} />
+              <torusGeometry args={[1.05, 0.04, 16, 100]} />
+              <meshPhysicalMaterial
+                color="#7f868f"
+                metalness={0.92}
+                roughness={0.28}
+                clearcoat={0.5}
+              />
+            </mesh>
+
+            {/* Faceted energy core inside a slow wireframe cage. */}
+            <mesh ref={cage}>
+              <icosahedronGeometry args={[0.85, 0]} />
+              <meshStandardMaterial
+                color={ACCENT}
+                wireframe
+                transparent
+                opacity={0.4}
+                emissive={ACCENT}
+                emissiveIntensity={0.5}
+                toneMapped={false}
+              />
             </mesh>
             <mesh ref={core} castShadow>
-              <icosahedronGeometry args={[0.62, 0]} />
+              <icosahedronGeometry args={[0.6, 1]} />
               <meshStandardMaterial
-                color={DARK}
-                metalness={0.7}
-                roughness={0.25}
+                color={ACCENT}
                 emissive={ACCENT}
-                emissiveIntensity={0.55}
+                emissiveIntensity={2.2}
+                metalness={0.3}
+                roughness={0.15}
+                toneMapped={false}
               />
             </mesh>
           </group>

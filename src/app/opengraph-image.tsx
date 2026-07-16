@@ -55,7 +55,7 @@ export default async function OpengraphImage() {
         >
           {profile.fullName}
         </div>
-        <div style={{ display: "flex", fontSize: 34, color: "#31c4ae" }}>
+        <div style={{ display: "flex", fontSize: 34, color: "#a78bfa" }}>
           {profile.headline}
         </div>
       </div>
