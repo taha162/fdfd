@@ -14,7 +14,7 @@ export async function FeaturedProjects() {
   return (
     <Section aria-labelledby="featured-projects-heading">
       <SectionHeader
-        index="01 / Selected work"
+        index="02 / Selected work"
         title="Featured projects"
         lede="Case studies with the reasoning behind them — problem, solution and what the work taught."
       />

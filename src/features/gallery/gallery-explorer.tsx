@@ -118,9 +118,18 @@ export function GalleryExplorer({ categories, images }: GalleryExplorerProps) {
       </p>
 
       {visibleImages.length > 0 ? (
-        <ul className="mt-8 columns-1 gap-4 sm:columns-2 lg:columns-3 [&>li]:mb-4 [&>li]:break-inside-avoid">
+        <ul
+          // Re-keying on the active filter remounts the tiles, replaying the
+          // staggered entrance — filtering reads as the archive re-shelving.
+          key={activeCategory ?? "all"}
+          className="mt-8 columns-1 gap-4 sm:columns-2 lg:columns-3 [&>li]:mb-4 [&>li]:break-inside-avoid"
+        >
           {visibleImages.map((image, index) => (
-            <li key={image.id + String(index)}>
+            <li
+              key={image.id + String(index)}
+              className="animate-fade-in"
+              style={{ animationDelay: `${Math.min(index * 45, 270)}ms` }}
+            >
               <button
                 type="button"
                 onClick={() => setLightboxIndex(index)}

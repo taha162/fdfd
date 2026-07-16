@@ -2,14 +2,14 @@
 
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
-import type { Group, Mesh } from "three";
+import type { Group, LineBasicMaterial, Mesh } from "three";
 
 const BG = "#0b0c0e";
 const LINE = "#a9b0b8";
 const ACCENT = "#31c4ae";
 
 /** Total camera descent in world units — the length of the journey. */
-const DEPTH = 26;
+const DEPTH = 28;
 
 /** Deterministic golden-spiral distribution on a sphere. */
 function spherePoints(count: number, radius: number): Float32Array {
@@ -46,6 +46,52 @@ function scatterPoints(
   return positions;
 }
 
+/**
+ * Neural lattice for the AI station: three layers of nodes with
+ * inter-layer connections, as node points + edge line segments.
+ */
+function neuralLattice() {
+  const layers = [5, 7, 5];
+  const layerX = [-1.4, 0, 1.4];
+  const nodes: number[][] = [];
+  const nodePositions: number[] = [];
+
+  layers.forEach((count, layer) => {
+    const layerNodes: number[][] = [];
+    for (let i = 0; i < count; i++) {
+      const spreadY = (i - (count - 1) / 2) * 0.55;
+      const z = Math.sin(i * 2.3 + layer) * 0.35;
+      const node = [layerX[layer], spreadY, z];
+      layerNodes.push(node);
+      nodePositions.push(...node);
+    }
+    nodes.push(...layerNodes.map((n) => n));
+  });
+
+  // Edges: each node connects to two nodes of the next layer.
+  const edgePositions: number[] = [];
+  let offset = 0;
+  for (let layer = 0; layer < layers.length - 1; layer++) {
+    const from = nodes.slice(offset, offset + layers[layer]);
+    const to = nodes.slice(
+      offset + layers[layer],
+      offset + layers[layer] + layers[layer + 1],
+    );
+    from.forEach((a, i) => {
+      for (let j = 0; j < 2; j++) {
+        const b = to[(i + j) % to.length];
+        edgePositions.push(...a, ...b);
+      }
+    });
+    offset += layers[layer];
+  }
+
+  return {
+    nodes: new Float32Array(nodePositions),
+    edges: new Float32Array(edgePositions),
+  };
+}
+
 /** Scroll progress of the current document, written to a ref (no re-renders). */
 function useJourneyRef() {
   const journey = useRef(0);
@@ -66,22 +112,22 @@ function useJourneyRef() {
   return journey;
 }
 
-/** Structure tunnel: horizontal rings the camera descends through. */
-const RIBS = [
-  { y: -5.5, radius: 3.8, opacity: 0.26 },
-  { y: -7.2, radius: 3.5, opacity: 0.22 },
-  { y: -8.9, radius: 3.2, opacity: 0.18 },
-  { y: -10.6, radius: 2.9, opacity: 0.15 },
-  { y: -12.3, radius: 2.7, opacity: 0.12 },
+/** ENGINEERING station: a measured bore of rings the camera passes through. */
+const TUNNEL_RINGS = [
+  { y: -6, radius: 3.8, opacity: 0.26 },
+  { y: -7.5, radius: 3.5, opacity: 0.22 },
+  { y: -9, radius: 3.2, opacity: 0.19 },
+  { y: -10.5, radius: 3, opacity: 0.16 },
+  { y: -12, radius: 2.8, opacity: 0.13 },
+  { y: -13.5, radius: 2.7, opacity: 0.11 },
 ];
 
-/** Workshop field: small assemblies drifting past on the way down. */
-const MINIS = [
-  { position: [-2.4, -14.5, -1.5] as const, scale: 0.5 },
-  { position: [2.2, -15.8, -2.5] as const, scale: 0.7 },
-  { position: [-1.6, -17.4, -1] as const, scale: 0.4 },
-  { position: [2.8, -18.6, -2] as const, scale: 0.55 },
-];
+const DRONE_ROTORS = [
+  [-0.9, 0.1, -0.9],
+  [0.9, 0.1, -0.9],
+  [-0.9, 0.1, 0.9],
+  [0.9, 0.1, 0.9],
+] as const;
 
 type WorldSceneProps = {
   /** Reduced-motion: camera jumps directly to scroll position, nothing idles. */
@@ -91,71 +137,116 @@ type WorldSceneProps = {
 };
 
 /**
- * The continuous world. Scroll is camera travel: journey 0 orbits the hero
- * assembly, then the camera descends an S-curve through a ring tunnel, past
- * a field of drifting assemblies and a point constellation, arriving at a
- * beacon horizon at the end of the page. Wireframe and point materials only —
- * no lights, no shadows, no textures; fog does the depth work.
+ * One continuous journey through five engineering stations —
+ * MECHATRONICS (gyroscopic core) → ENGINEERING (measured tunnel) →
+ * ROBOTICS (working manipulator) → DRONES (hovering quadcopter) →
+ * AI (neural lattice) → beacon horizon. The camera descends a single
+ * C1-smooth sinusoidal path with a damped look target, so there are no
+ * cuts — only travel. Wireframe and point materials throughout; fog
+ * carries depth.
  */
 export function WorldScene({ instant, coarse }: WorldSceneProps) {
   const journey = useJourneyRef();
-  const assembly = useRef<Group>(null);
-  const beacon = useRef<Mesh>(null);
 
-  const heroPoints = useMemo(
-    () => spherePoints(coarse ? 120 : 220, 2.6),
+  const core = useRef<Group>(null);
+  const gimbalA = useRef<Mesh>(null);
+  const gimbalB = useRef<Mesh>(null);
+  const gimbalC = useRef<Mesh>(null);
+  const tunnel = useRef<Group>(null);
+  const shoulder = useRef<Group>(null);
+  const elbow = useRef<Group>(null);
+  const wrist = useRef<Group>(null);
+  const drone = useRef<Group>(null);
+  const rotors = useRef<(Mesh | null)[]>([]);
+  const lattice = useRef<Group>(null);
+  const latticeEdgeMat = useRef<LineBasicMaterial>(null);
+  const beacon = useRef<Mesh>(null);
+  const look = useRef({ y: -1.6 });
+
+  const corePoints = useMemo(
+    () => spherePoints(coarse ? 110 : 200, 2.7),
     [coarse],
   );
-  const fieldPoints = useMemo(
-    () => scatterPoints(coarse ? 140 : 300, 7, -13, -25),
+  const dustPoints = useMemo(
+    () => scatterPoints(coarse ? 140 : 300, 8, -14, -27),
     [coarse],
   );
+  const ai = useMemo(() => neuralLattice(), []);
 
   useFrame((state, delta) => {
     const t = journey.current;
+    const time = state.clock.elapsedTime;
 
-    // Camera: damped flight along a gentle S-curve descent. Instant mode
-    // (reduced motion) sets the position directly — no easing, no sway.
-    const targetX = Math.sin(t * Math.PI * 1.5) * 2.4;
+    // ── Camera: one smooth flight, no cuts. Position and look target are
+    //    both damped so direction changes are always continuous.
+    const targetX = Math.sin(t * Math.PI * 1.25) * 2.2;
     const targetY = -t * DEPTH;
-    const targetZ = 8 - t * 1.5;
-    const sway = instant ? 0 : Math.sin(state.clock.elapsedTime * 0.25) * 0.12;
-    const k = instant ? 1 : Math.min(1, delta * 4);
+    const targetZ = 8 - Math.sin(t * Math.PI) * 1.4;
+    const sway = instant ? 0 : Math.sin(time * 0.22) * 0.1;
+    const k = instant ? 1 : Math.min(1, delta * 3.2);
 
     state.camera.position.x += (targetX + sway - state.camera.position.x) * k;
     state.camera.position.y += (targetY - state.camera.position.y) * k;
     state.camera.position.z += (targetZ - state.camera.position.z) * k;
-    state.camera.lookAt(0, targetY - 1.6, 0);
+    look.current.y += (targetY - 1.6 - look.current.y) * k;
+    state.camera.lookAt(0, look.current.y, 0);
 
-    // Hero assembly parks right-of-center on wide viewports, centers on
-    // narrow ones (where the hero column stacks).
-    const group = assembly.current;
-    if (group) {
+    // Core parking is layout (follows the hero column), so it applies even
+    // under reduced motion — instantly there, damped otherwise.
+    const coreGroup = core.current;
+    if (coreGroup) {
       const wide = state.size.width / state.size.height > 1.1;
-      const parkX = wide ? 2.4 : 0;
-      group.position.x += (parkX - group.position.x) * Math.min(1, delta * 4);
-      if (!instant) {
-        group.rotation.y += delta * 0.12;
-        group.rotation.x = Math.sin(state.clock.elapsedTime * 0.15) * 0.08;
-      }
+      const parkK = instant ? 1 : Math.min(1, delta * 4);
+      coreGroup.position.x += ((wide ? 2.4 : 0) - coreGroup.position.x) * parkK;
     }
 
-    // The end-of-journey beacon breathes very slowly.
-    if (beacon.current && !instant) {
-      beacon.current.scale.setScalar(
-        1 + Math.sin(state.clock.elapsedTime * 0.8) * 0.02,
-      );
+    if (instant) return; // nothing idles under reduced motion
+
+    // ── MECHATRONICS core: counter-rotating gimbal rings around a slow core.
+    if (coreGroup) coreGroup.rotation.y += delta * 0.1;
+    if (gimbalA.current) gimbalA.current.rotation.z += delta * 0.3;
+    if (gimbalB.current) gimbalB.current.rotation.x += delta * -0.22;
+    if (gimbalC.current) gimbalC.current.rotation.y += delta * 0.16;
+
+    // ── ENGINEERING tunnel: barely-perceptible rotation, like a bore gauge.
+    if (tunnel.current) tunnel.current.rotation.y += delta * 0.04;
+
+    // ── ROBOTICS arm: slow, deliberate work cycle.
+    if (shoulder.current)
+      shoulder.current.rotation.z = Math.sin(time * 0.35) * 0.28;
+    if (elbow.current)
+      elbow.current.rotation.z = Math.sin(time * 0.35 + 1.1) * 0.4;
+    if (wrist.current)
+      wrist.current.rotation.z = Math.sin(time * 0.5 + 2) * 0.3;
+
+    // ── DRONE: rotor spin (alternating directions) and hover bob.
+    rotors.current.forEach((rotor, index) => {
+      if (rotor) rotor.rotation.y += delta * (index % 2 === 0 ? 14 : -14);
+    });
+    if (drone.current) {
+      drone.current.position.y = -18 + Math.sin(time * 1.1) * 0.14;
+      drone.current.rotation.z = Math.sin(time * 0.7) * 0.04;
     }
+
+    // ── AI lattice: slow rotation, signal pulse along the edges.
+    if (lattice.current) lattice.current.rotation.y += delta * 0.12;
+    if (latticeEdgeMat.current) {
+      latticeEdgeMat.current.opacity = 0.16 + Math.sin(time * 0.9) * 0.08;
+    }
+
+    // ── Beacon breathes.
+    if (beacon.current)
+      beacon.current.scale.setScalar(1 + Math.sin(time * 0.8) * 0.02);
   });
 
   return (
     <>
-      <fog attach="fog" args={[BG, 7, 26]} />
+      <fog attach="fog" args={[BG, 7, 30]} />
 
-      {/* Zone 0 — the hero assembly (absorbed from the old hero canvas). */}
-      <group ref={assembly} position={[2.4, 0, 0]}>
+      {/* ── Station 1 · MECHATRONICS — gyroscopic core with gimbal rings. */}
+      <group ref={core} position={[2.4, 0, 0]}>
         <mesh>
-          <icosahedronGeometry args={[1.35, 1]} />
+          <icosahedronGeometry args={[1.15, 1]} />
           <meshBasicMaterial
             color={ACCENT}
             wireframe
@@ -163,19 +254,23 @@ export function WorldScene({ instant, coarse }: WorldSceneProps) {
             opacity={0.5}
           />
         </mesh>
-        <mesh rotation={[Math.PI / 2.2, 0, 0]}>
-          <torusGeometry args={[2.05, 0.005, 8, 128]} />
-          <meshBasicMaterial color={LINE} transparent opacity={0.35} />
+        <mesh ref={gimbalA} rotation={[Math.PI / 2.2, 0, 0]}>
+          <torusGeometry args={[1.7, 0.006, 8, 128]} />
+          <meshBasicMaterial color={LINE} transparent opacity={0.4} />
         </mesh>
-        <mesh rotation={[Math.PI / 3, Math.PI / 5, 0]}>
+        <mesh ref={gimbalB} rotation={[0, Math.PI / 2.3, Math.PI / 3]}>
+          <torusGeometry args={[2.05, 0.005, 8, 128]} />
+          <meshBasicMaterial color={LINE} transparent opacity={0.3} />
+        </mesh>
+        <mesh ref={gimbalC} rotation={[Math.PI / 3, Math.PI / 5, 0]}>
           <torusGeometry args={[2.45, 0.004, 8, 128]} />
-          <meshBasicMaterial color={LINE} transparent opacity={0.22} />
+          <meshBasicMaterial color={ACCENT} transparent opacity={0.16} />
         </mesh>
         <points>
           <bufferGeometry>
             <bufferAttribute
               attach="attributes-position"
-              args={[heroPoints, 3]}
+              args={[corePoints, 3]}
             />
           </bufferGeometry>
           <pointsMaterial
@@ -188,56 +283,207 @@ export function WorldScene({ instant, coarse }: WorldSceneProps) {
         </points>
       </group>
 
-      {/* Zone 1 — structure tunnel: the camera passes through these rings. */}
-      {RIBS.map((rib) => (
-        <mesh
-          key={rib.y}
-          position={[0, rib.y, 0]}
-          rotation={[Math.PI / 2, 0, 0]}
-        >
-          <torusGeometry args={[rib.radius, 0.006, 6, 96]} />
-          <meshBasicMaterial color={LINE} transparent opacity={rib.opacity} />
-        </mesh>
-      ))}
+      {/* ── Station 2 · ENGINEERING — measured bore with axial guides. */}
+      <group ref={tunnel}>
+        {TUNNEL_RINGS.map((ring) => (
+          <mesh
+            key={ring.y}
+            position={[0, ring.y, 0]}
+            rotation={[Math.PI / 2, 0, 0]}
+          >
+            <torusGeometry args={[ring.radius, 0.006, 6, 96]} />
+            <meshBasicMaterial
+              color={LINE}
+              transparent
+              opacity={ring.opacity}
+            />
+          </mesh>
+        ))}
+        {[
+          [2.2, 2.2],
+          [-2.2, 2.2],
+          [2.2, -2.2],
+          [-2.2, -2.2],
+        ].map(([x, z]) => (
+          <mesh key={`${x},${z}`} position={[x, -9.75, z]}>
+            <boxGeometry args={[0.015, 8.4, 0.015]} />
+            <meshBasicMaterial color={LINE} transparent opacity={0.14} />
+          </mesh>
+        ))}
+      </group>
 
       {/* Blueprint wall running the full descent. */}
       <gridHelper
-        args={[64, 32, "#20242a", "#15181c"]}
+        args={[70, 35, "#20242a", "#15181c"]}
         rotation={[Math.PI / 2, 0, 0]}
-        position={[0, -13, -6]}
+        position={[0, -14, -6.5]}
       />
 
-      {/* Zone 2 — workshop field: small assemblies drifting past. */}
-      {MINIS.map((mini) => (
-        <mesh
-          key={mini.position.join(",")}
-          position={[...mini.position]}
-          scale={mini.scale}
-        >
-          <icosahedronGeometry args={[1, 0]} />
-          <meshBasicMaterial color={LINE} wireframe transparent opacity={0.3} />
+      {/* ── Station 3 · ROBOTICS — manipulator running a slow work cycle. */}
+      <group position={[-2.7, -15.6, -0.8]} rotation={[0, 0.5, 0]}>
+        <mesh position={[0, -1.35, 0]}>
+          <cylinderGeometry args={[0.45, 0.65, 0.35, 20, 1, true]} />
+          <meshBasicMaterial
+            color={LINE}
+            wireframe
+            transparent
+            opacity={0.28}
+          />
         </mesh>
-      ))}
+        <group ref={shoulder} position={[0, -1.1, 0]}>
+          <mesh>
+            <sphereGeometry args={[0.15, 12, 12]} />
+            <meshBasicMaterial
+              color={ACCENT}
+              wireframe
+              transparent
+              opacity={0.5}
+            />
+          </mesh>
+          <mesh position={[0, 0.7, 0]}>
+            <boxGeometry args={[0.1, 1.4, 0.1]} />
+            <meshBasicMaterial
+              color={LINE}
+              wireframe
+              transparent
+              opacity={0.35}
+            />
+          </mesh>
+          <group ref={elbow} position={[0, 1.4, 0]}>
+            <mesh>
+              <sphereGeometry args={[0.12, 12, 12]} />
+              <meshBasicMaterial
+                color={ACCENT}
+                wireframe
+                transparent
+                opacity={0.5}
+              />
+            </mesh>
+            <mesh position={[0, 0.55, 0]}>
+              <boxGeometry args={[0.08, 1.1, 0.08]} />
+              <meshBasicMaterial
+                color={LINE}
+                wireframe
+                transparent
+                opacity={0.35}
+              />
+            </mesh>
+            <group ref={wrist} position={[0, 1.1, 0]}>
+              <mesh>
+                <sphereGeometry args={[0.09, 10, 10]} />
+                <meshBasicMaterial
+                  color={ACCENT}
+                  wireframe
+                  transparent
+                  opacity={0.5}
+                />
+              </mesh>
+              <mesh position={[-0.06, 0.16, 0]} rotation={[0, 0, 0.35]}>
+                <boxGeometry args={[0.03, 0.28, 0.03]} />
+                <meshBasicMaterial color={LINE} transparent opacity={0.45} />
+              </mesh>
+              <mesh position={[0.06, 0.16, 0]} rotation={[0, 0, -0.35]}>
+                <boxGeometry args={[0.03, 0.28, 0.03]} />
+                <meshBasicMaterial color={LINE} transparent opacity={0.45} />
+              </mesh>
+            </group>
+          </group>
+        </group>
+      </group>
 
-      {/* Zone 3 — constellation dust across the lower half of the journey. */}
+      {/* ── Station 4 · DRONES — quadcopter holding a hover. */}
+      <group ref={drone} position={[2.6, -18, -1]}>
+        <mesh>
+          <octahedronGeometry args={[0.26, 0]} />
+          <meshBasicMaterial
+            color={ACCENT}
+            wireframe
+            transparent
+            opacity={0.55}
+          />
+        </mesh>
+        <mesh rotation={[0, Math.PI / 4, 0]}>
+          <boxGeometry args={[2.4, 0.025, 0.025]} />
+          <meshBasicMaterial color={LINE} transparent opacity={0.4} />
+        </mesh>
+        <mesh rotation={[0, -Math.PI / 4, 0]}>
+          <boxGeometry args={[2.4, 0.025, 0.025]} />
+          <meshBasicMaterial color={LINE} transparent opacity={0.4} />
+        </mesh>
+        {DRONE_ROTORS.map(([x, y, z], index) => (
+          <group key={`${x},${z}`} position={[x, y, z]}>
+            <mesh rotation={[Math.PI / 2, 0, 0]}>
+              <torusGeometry args={[0.4, 0.008, 6, 40]} />
+              <meshBasicMaterial color={LINE} transparent opacity={0.42} />
+            </mesh>
+            <mesh
+              ref={(node) => {
+                rotors.current[index] = node;
+              }}
+            >
+              <boxGeometry args={[0.7, 0.012, 0.035]} />
+              <meshBasicMaterial color={ACCENT} transparent opacity={0.5} />
+            </mesh>
+          </group>
+        ))}
+      </group>
+
+      {/* ── Station 5 · AI — neural lattice with signal pulse. */}
+      <group
+        ref={lattice}
+        position={[-0.6, -22.6, -0.5]}
+        rotation={[0, 0.4, 0.08]}
+      >
+        <points>
+          <bufferGeometry>
+            <bufferAttribute
+              attach="attributes-position"
+              args={[ai.nodes, 3]}
+            />
+          </bufferGeometry>
+          <pointsMaterial
+            color={ACCENT}
+            size={0.06}
+            transparent
+            opacity={0.7}
+            sizeAttenuation
+          />
+        </points>
+        <lineSegments>
+          <bufferGeometry>
+            <bufferAttribute
+              attach="attributes-position"
+              args={[ai.edges, 3]}
+            />
+          </bufferGeometry>
+          <lineBasicMaterial
+            ref={latticeEdgeMat}
+            color={LINE}
+            transparent
+            opacity={0.18}
+          />
+        </lineSegments>
+      </group>
+
+      {/* Constellation dust across the lower half of the journey. */}
       <points>
         <bufferGeometry>
           <bufferAttribute
             attach="attributes-position"
-            args={[fieldPoints, 3]}
+            args={[dustPoints, 3]}
           />
         </bufferGeometry>
         <pointsMaterial
           color={LINE}
           size={0.018}
           transparent
-          opacity={0.4}
+          opacity={0.38}
           sizeAttenuation
         />
       </points>
 
-      {/* Zone 4 — the beacon horizon at journey's end (the contact zone). */}
-      <group position={[0, -DEPTH + 1.4, 0]}>
+      {/* ── Journey's end — the beacon horizon (contact). */}
+      <group position={[0, -DEPTH - 1.6, 0]}>
         <mesh ref={beacon} rotation={[Math.PI / 2, 0, 0]}>
           <torusGeometry args={[2.3, 0.008, 8, 128]} />
           <meshBasicMaterial color={ACCENT} transparent opacity={0.4} />

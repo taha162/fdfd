@@ -8,6 +8,7 @@ import { Card } from "@/components/ui/card";
 import { Container } from "@/components/ui/container";
 import { Markdown } from "@/components/ui/markdown";
 import { MediaImage } from "@/components/ui/media-image";
+import { Reveal } from "@/components/ui/reveal";
 import { content } from "@/lib/content";
 import { siteUrl } from "@/lib/env";
 
@@ -159,20 +160,22 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
             const body = project[key];
             if (!body.trim()) return null;
             return (
-              <section key={key} aria-labelledby={`section-${key}`}>
-                <p className="technical-label" aria-hidden="true">
-                  {index}
-                </p>
-                <h2
-                  id={`section-${key}`}
-                  className="mt-2 text-xl font-semibold tracking-tight"
-                >
-                  {title}
-                </h2>
-                <div className="mt-4">
-                  <Markdown>{body}</Markdown>
-                </div>
-              </section>
+              <Reveal key={key}>
+                <section aria-labelledby={`section-${key}`}>
+                  <p className="technical-label" aria-hidden="true">
+                    {index}
+                  </p>
+                  <h2
+                    id={`section-${key}`}
+                    className="mt-2 text-xl font-semibold tracking-tight"
+                  >
+                    {title}
+                  </h2>
+                  <div className="mt-4">
+                    <Markdown>{body}</Markdown>
+                  </div>
+                </section>
+              </Reveal>
             );
           })}
 

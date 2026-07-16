@@ -1,4 +1,5 @@
 import { Card } from "@/components/ui/card";
+import { Reveal } from "@/components/ui/reveal";
 import { Section, SectionHeader } from "@/components/ui/section";
 import { content } from "@/lib/content";
 import { createPageMetadata } from "@/lib/seo";
@@ -32,7 +33,7 @@ export default async function ContactPage() {
         lede="Project inquiries, collaborations or questions — the form goes straight to my inbox."
       />
       <div className="grid gap-10 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
-        <div className="space-y-4">
+        <Reveal className="space-y-4">
           <Card className="p-5">
             <h3 className="technical-label">Direct channels</h3>
             <ul className="mt-3 space-y-2.5 text-sm">
@@ -82,9 +83,11 @@ export default async function ContactPage() {
               Based in {profile.location}
             </p>
           </Card>
-        </div>
+        </Reveal>
 
-        <ContactForm fallbackEmail={profile.email} />
+        <Reveal delay={0.08}>
+          <ContactForm fallbackEmail={profile.email} />
+        </Reveal>
       </div>
     </Section>
   );

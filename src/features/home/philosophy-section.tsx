@@ -12,7 +12,7 @@ export async function PhilosophySection() {
   return (
     <Section className="border-t border-line">
       <SectionHeader
-        index="02 / Approach"
+        index="03 / Approach"
         title="Working principles"
         lede="The rules that shape how the work gets made — on the page and in the machine."
       />

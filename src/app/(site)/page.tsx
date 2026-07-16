@@ -5,6 +5,8 @@ import { ContactCta } from "@/features/home/contact-cta";
 import { FeaturedProjects } from "@/features/home/featured-projects";
 import { MetricsStrip } from "@/features/home/metrics-strip";
 import { PhilosophySection } from "@/features/home/philosophy-section";
+import { SectionDirectory } from "@/features/home/section-directory";
+import { SkillsMarquee } from "@/features/home/skills-marquee";
 import { HeroSection } from "@/features/hero/hero-section";
 
 export const revalidate = 300;
@@ -31,6 +33,8 @@ export default async function HomePage() {
       />
       <HeroSection />
       <MetricsStrip />
+      <SectionDirectory />
+      <SkillsMarquee />
       <FeaturedProjects />
       <PhilosophySection />
       <ContactCta />

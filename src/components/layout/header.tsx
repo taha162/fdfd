@@ -66,16 +66,34 @@ export function Header({ brand }: { brand: string }) {
     >
       <ScrollProgress />
       <Container className="flex h-16 items-center justify-between gap-4">
-        <Link
-          href="/"
-          className="font-mono text-sm font-semibold tracking-[0.18em] text-ink uppercase"
-        >
-          {brand}
+        <Link href="/" className="group flex items-center gap-2.5">
+          {/* Monogram — the same hexagon mark as the favicon. */}
+          <svg
+            viewBox="0 0 24 24"
+            className="h-6 w-6 shrink-0"
+            fill="none"
+            strokeWidth="1.6"
+            aria-hidden="true"
+          >
+            <polygon
+              points="12,2.5 20.5,7 20.5,17 12,21.5 3.5,17 3.5,7"
+              className="stroke-accent transition-transform duration-500 ease-precise group-hover:rotate-[30deg] motion-reduce:transform-none"
+              style={{ transformOrigin: "center" }}
+            />
+            <path
+              d="M8.5 9h7M12 9v7"
+              className="stroke-ink"
+              strokeLinecap="round"
+            />
+          </svg>
+          <span className="font-mono text-sm font-semibold tracking-[0.18em] text-ink uppercase">
+            {brand}
+          </span>
         </Link>
 
         <nav aria-label="Main" className="hidden md:block">
           <ul className="flex items-center gap-1">
-            {NAV_ITEMS.map((item) => {
+            {NAV_ITEMS.map((item, index) => {
               const active = isActive(item.href);
               return (
                 <li key={item.href} className="relative">
@@ -84,20 +102,29 @@ export function Header({ brand }: { brand: string }) {
                     aria-current={active ? "page" : undefined}
                     className={navLinkClasses(active)}
                   >
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        "mr-1.5 font-mono text-[0.6rem] tracking-normal",
+                        active ? "text-accent" : "text-ink-muted",
+                      )}
+                    >
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
                     {item.label}
                   </Link>
                   {active ? (
                     reducedMotion ? (
                       <span
                         aria-hidden="true"
-                        className="absolute inset-x-3 -bottom-px h-px bg-accent"
+                        className="absolute inset-x-3 -bottom-px h-px bg-gradient-to-r from-accent via-accent-bright to-transparent"
                       />
                     ) : (
                       <motion.span
                         aria-hidden="true"
                         layoutId="nav-indicator"
                         transition={SPRING_INDICATOR}
-                        className="absolute inset-x-3 -bottom-px h-px bg-accent"
+                        className="absolute inset-x-3 -bottom-px h-px bg-gradient-to-r from-accent via-accent-bright to-transparent"
                       />
                     )
                   ) : null}
@@ -143,13 +170,22 @@ export function Header({ brand }: { brand: string }) {
         >
           <Container>
             <ul className="flex flex-col py-3">
-              {NAV_ITEMS.map((item) => (
+              {NAV_ITEMS.map((item, index) => (
                 <li key={item.href}>
                   <Link
                     href={item.href}
                     aria-current={isActive(item.href) ? "page" : undefined}
                     className={navLinkClasses(isActive(item.href))}
                   >
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        "mr-2 font-mono text-[0.6rem] tracking-normal",
+                        isActive(item.href) ? "text-accent" : "text-ink-muted",
+                      )}
+                    >
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
                     {item.label}
                   </Link>
                 </li>

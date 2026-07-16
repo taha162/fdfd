@@ -1,3 +1,4 @@
+import { Reveal } from "@/components/ui/reveal";
 import { content } from "@/lib/content";
 import { createPageMetadata } from "@/lib/seo";
 import { CertificationsList } from "@/features/about/certifications-list";
@@ -29,10 +30,18 @@ export default async function AboutPage() {
   return (
     <>
       <ProfileOverview profile={profile} />
-      <EducationList education={education} />
-      <SkillsMatrix skills={skills} />
-      <CertificationsList certifications={certifications} />
-      <RecognitionSection awards={awards} workshops={workshops} />
+      <Reveal>
+        <EducationList education={education} />
+      </Reveal>
+      <Reveal>
+        <SkillsMatrix skills={skills} />
+      </Reveal>
+      <Reveal>
+        <CertificationsList certifications={certifications} />
+      </Reveal>
+      <Reveal>
+        <RecognitionSection awards={awards} workshops={workshops} />
+      </Reveal>
     </>
   );
 }
