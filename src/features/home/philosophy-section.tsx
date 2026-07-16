@@ -3,18 +3,22 @@ import { Reveal } from "@/components/ui/reveal";
 import { Section, SectionHeader } from "@/components/ui/section";
 import { SpotlightCard } from "@/components/ui/spotlight-card";
 import { content } from "@/lib/content";
+import { getI18n } from "@/lib/i18n/server";
 import { staggerDelay } from "@/lib/motion";
 
 export async function PhilosophySection() {
-  const principles = await content.getPhilosophy();
+  const [principles, { t }] = await Promise.all([
+    content.getPhilosophy(),
+    getI18n(),
+  ]);
   if (principles.length === 0) return null;
 
   return (
     <Section className="border-t border-line">
       <SectionHeader
-        index="03 / Approach"
-        title="Working principles"
-        lede="The rules that shape how the work gets made — on the page and in the machine."
+        index={t.home.principlesIndex}
+        title={t.home.principlesTitle}
+        lede={t.home.principlesLede}
       />
       <ul className="grid gap-4 sm:grid-cols-2">
         {principles.map((principle, index) => (

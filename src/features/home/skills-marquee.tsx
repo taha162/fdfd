@@ -1,4 +1,5 @@
 import { content } from "@/lib/content";
+import { getI18n } from "@/lib/i18n/server";
 import { cn } from "@/lib/utils";
 
 function MarqueeRow({
@@ -55,31 +56,33 @@ function MarqueeRow({
  * (the global override collapses the animation), leaving readable text.
  */
 export async function SkillsMarquee() {
-  const [skills, profile] = await Promise.all([
+  const [skills, profile, { t }] = await Promise.all([
     content.getSkills(),
     content.getProfile(),
+    getI18n(),
   ]);
 
   const skillNames = skills.map((skill) => skill.name);
-  const statusItems = ["Open to work", profile.availability, profile.location];
+  const openToWork = t.home.openToWork;
+  const statusItems = [openToWork, profile.availability, profile.location];
 
   if (skillNames.length === 0) return null;
 
   return (
     <section
-      aria-label="Capabilities and availability"
+      aria-label={t.home.capabilitiesLabel}
       className="border-y border-line"
     >
       <p className="sr-only">
-        Skills: {skillNames.join(", ")}. Open to work — {profile.availability}.
-        Based in {profile.location}.
+        {skillNames.join("، ")} — {openToWork} · {profile.availability} ·{" "}
+        {profile.location}.
       </p>
       <div className="divide-y divide-line">
         <MarqueeRow items={skillNames} direction="left" />
         <MarqueeRow
           items={statusItems}
           direction="right"
-          highlight="Open to work"
+          highlight={openToWork}
         />
       </div>
     </section>

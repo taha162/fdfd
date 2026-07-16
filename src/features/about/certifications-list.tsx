@@ -1,21 +1,26 @@
 import { Card } from "@/components/ui/card";
 import { Section, SectionHeader } from "@/components/ui/section";
 import type { Certification } from "@/lib/content";
+import { getI18n } from "@/lib/i18n/server";
 import { formatMonthYear } from "@/lib/utils";
 
-export function CertificationsList({
+export async function CertificationsList({
   certifications,
 }: {
   certifications: Certification[];
 }) {
   if (certifications.length === 0) return null;
+  const { t } = await getI18n();
 
   return (
-    <Section className="border-t border-line" aria-label="Certifications">
+    <Section
+      className="border-t border-line"
+      aria-label={t.sections.credentialsTitle}
+    >
       <SectionHeader
-        index="04 / Credentials"
-        title="Courses & certifications"
-        lede="Formal training across engineering, design, languages and communication."
+        index={t.sections.credentialsIndex}
+        title={t.sections.credentialsTitle}
+        lede={t.sections.credentialsLede}
       />
       <ul className="grid gap-3 sm:grid-cols-2">
         {certifications.map((certification) => (

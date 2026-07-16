@@ -1,6 +1,7 @@
 import { Card } from "@/components/ui/card";
 import { Section, SectionHeader } from "@/components/ui/section";
 import type { Skill } from "@/lib/content";
+import { getI18n } from "@/lib/i18n/server";
 
 /** Preserves first-appearance order of categories from the data layer. */
 function groupByCategory(skills: Skill[]): Map<string, Skill[]> {
@@ -13,16 +14,20 @@ function groupByCategory(skills: Skill[]): Map<string, Skill[]> {
   return groups;
 }
 
-export function SkillsMatrix({ skills }: { skills: Skill[] }) {
+export async function SkillsMatrix({ skills }: { skills: Skill[] }) {
   if (skills.length === 0) return null;
+  const { t } = await getI18n();
   const groups = groupByCategory(skills);
 
   return (
-    <Section className="border-t border-line" aria-label="Skills">
+    <Section
+      className="border-t border-line"
+      aria-label={t.sections.skillsTitle}
+    >
       <SectionHeader
-        index="03 / Capabilities"
-        title="Skills"
-        lede="Tools and disciplines in active use — as listed, without invented proficiency scores."
+        index={t.sections.skillsIndex}
+        title={t.sections.skillsTitle}
+        lede={t.sections.skillsLede}
       />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {[...groups.entries()].map(([category, groupSkills]) => (

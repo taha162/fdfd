@@ -69,6 +69,14 @@
     text-rendering: optimizeLegibility;
   }
 
+  /* Arabic mode swaps the sans stack for Cairo and relaxes line-height a
+     touch for Arabic letterforms. Direction is set on <html dir> so all
+     logical properties (margins, padding, text-align) mirror automatically. */
+  html[lang="ar"] body {
+    font-family: var(--font-cairo), var(--font-geist-sans), sans-serif;
+    line-height: 1.75;
+  }
+
   ::selection {
     background-color: var(--color-accent);
     color: var(--color-accent-ink);

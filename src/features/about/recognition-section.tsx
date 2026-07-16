@@ -1,28 +1,33 @@
 import { Card } from "@/components/ui/card";
 import { Section, SectionHeader } from "@/components/ui/section";
 import type { Award, Workshop } from "@/lib/content";
+import { getI18n } from "@/lib/i18n/server";
 
 type RecognitionSectionProps = {
   awards: Award[];
   workshops: Workshop[];
 };
 
-export function RecognitionSection({
+export async function RecognitionSection({
   awards,
   workshops,
 }: RecognitionSectionProps) {
   if (awards.length === 0 && workshops.length === 0) return null;
+  const { t } = await getI18n();
 
   return (
     <Section
       className="border-t border-line"
-      aria-label="Recognition and workshops"
+      aria-label={t.sections.recognitionTitle}
     >
-      <SectionHeader index="05 / Recognition" title="Awards & workshops" />
+      <SectionHeader
+        index={t.sections.recognitionIndex}
+        title={t.sections.recognitionTitle}
+      />
       <div className="grid gap-8 lg:grid-cols-2">
         {awards.length > 0 ? (
           <div>
-            <h3 className="mb-4 technical-label">Achievements</h3>
+            <h3 className="mb-4 technical-label">{t.sections.achievements}</h3>
             <ol className="space-y-3">
               {awards.map((award) => (
                 <li key={award.title}>
@@ -51,7 +56,9 @@ export function RecognitionSection({
 
         {workshops.length > 0 ? (
           <div>
-            <h3 className="mb-4 technical-label">Events & workshops</h3>
+            <h3 className="mb-4 technical-label">
+              {t.sections.eventsWorkshops}
+            </h3>
             <ul className="space-y-3">
               {workshops.map((workshop) => (
                 <li key={workshop.title}>

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { MediaImage } from "@/components/ui/media-image";
 import type { GalleryCategory, GalleryImage } from "@/lib/content";
+import { useI18n } from "@/lib/i18n/provider";
 import { cn } from "@/lib/utils";
 
 type GalleryExplorerProps = {
@@ -46,6 +47,7 @@ function FilterButton({
  * handling come from the platform, not a library).
  */
 export function GalleryExplorer({ categories, images }: GalleryExplorerProps) {
+  const { t } = useI18n();
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -93,11 +95,11 @@ export function GalleryExplorer({ categories, images }: GalleryExplorerProps) {
     <div>
       <div
         role="group"
-        aria-label="Filter gallery by category"
+        aria-label={t.sections.galleryTitle}
         className="flex flex-wrap gap-2"
       >
         <FilterButton
-          label="All"
+          label={t.gallery.all}
           count={countFor(null)}
           active={activeCategory === null}
           onClick={() => setActiveCategory(null)}
@@ -114,7 +116,7 @@ export function GalleryExplorer({ categories, images }: GalleryExplorerProps) {
       </div>
 
       <p aria-live="polite" className="sr-only">
-        {visibleImages.length} images shown
+        {visibleImages.length} {t.gallery.imagesShown}
       </p>
 
       {visibleImages.length > 0 ? (
@@ -152,9 +154,7 @@ export function GalleryExplorer({ categories, images }: GalleryExplorerProps) {
           ))}
         </ul>
       ) : (
-        <p className="mt-8 text-ink-secondary">
-          No images in this category yet.
-        </p>
+        <p className="mt-8 text-ink-secondary">{t.gallery.emptyCategory}</p>
       )}
 
       <dialog

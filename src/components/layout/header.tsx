@@ -7,9 +7,11 @@ import { useEffect, useState } from "react";
 
 import { ScrollProgress } from "@/components/layout/scroll-progress";
 import { Container } from "@/components/ui/container";
+import { useI18n } from "@/lib/i18n/provider";
 import { SPRING_INDICATOR } from "@/lib/motion";
 import { NAV_ITEMS } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
+import { LanguageSwitcher } from "@/features/i18n/language-switcher";
 
 function navLinkClasses(active: boolean): string {
   return cn(
@@ -21,6 +23,7 @@ function navLinkClasses(active: boolean): string {
 export function Header({ brand }: { brand: string }) {
   const pathname = usePathname();
   const reducedMotion = useReducedMotion();
+  const { t } = useI18n();
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -105,13 +108,13 @@ export function Header({ brand }: { brand: string }) {
                     <span
                       aria-hidden="true"
                       className={cn(
-                        "mr-1.5 font-mono text-[0.6rem] tracking-normal",
+                        "me-1.5 font-mono text-[0.6rem] tracking-normal",
                         active ? "text-accent" : "text-ink-muted",
                       )}
                     >
                       {String(index + 1).padStart(2, "0")}
                     </span>
-                    {item.label}
+                    {t.nav[item.key]}
                   </Link>
                   {active ? (
                     reducedMotion ? (
@@ -134,32 +137,36 @@ export function Header({ brand }: { brand: string }) {
           </ul>
         </nav>
 
-        <button
-          type="button"
-          onClick={() => setMenuOpen((open) => !open)}
-          aria-expanded={menuOpen}
-          aria-controls="mobile-nav"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-md text-ink-secondary transition-colors hover:text-ink md:hidden"
-        >
-          <span className="sr-only">
-            {menuOpen ? "Close menu" : "Open menu"}
-          </span>
-          <svg
-            viewBox="0 0 24 24"
-            className="h-5 w-5"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.75"
-            strokeLinecap="round"
-            aria-hidden="true"
+        <div className="flex items-center gap-2">
+          <LanguageSwitcher />
+
+          <button
+            type="button"
+            onClick={() => setMenuOpen((open) => !open)}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-nav"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-md text-ink-secondary transition-colors hover:text-ink md:hidden"
           >
-            {menuOpen ? (
-              <path d="M6 6l12 12M18 6L6 18" />
-            ) : (
-              <path d="M4 7h16M4 12h16M4 17h16" />
-            )}
-          </svg>
-        </button>
+            <span className="sr-only">
+              {menuOpen ? t.actions.closeMenu : t.actions.openMenu}
+            </span>
+            <svg
+              viewBox="0 0 24 24"
+              className="h-5 w-5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.75"
+              strokeLinecap="round"
+              aria-hidden="true"
+            >
+              {menuOpen ? (
+                <path d="M6 6l12 12M18 6L6 18" />
+              ) : (
+                <path d="M4 7h16M4 12h16M4 17h16" />
+              )}
+            </svg>
+          </button>
+        </div>
       </Container>
 
       {menuOpen ? (
@@ -180,13 +187,13 @@ export function Header({ brand }: { brand: string }) {
                     <span
                       aria-hidden="true"
                       className={cn(
-                        "mr-2 font-mono text-[0.6rem] tracking-normal",
+                        "me-2 font-mono text-[0.6rem] tracking-normal",
                         isActive(item.href) ? "text-accent" : "text-ink-muted",
                       )}
                     >
                       {String(index + 1).padStart(2, "0")}
                     </span>
-                    {item.label}
+                    {t.nav[item.key]}
                   </Link>
                 </li>
               ))}

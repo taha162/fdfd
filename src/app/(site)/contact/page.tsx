@@ -1,16 +1,21 @@
+import type { Metadata } from "next";
+
 import { Card } from "@/components/ui/card";
 import { Reveal } from "@/components/ui/reveal";
 import { Section, SectionHeader } from "@/components/ui/section";
 import { content } from "@/lib/content";
+import { getI18n } from "@/lib/i18n/server";
 import { createPageMetadata } from "@/lib/seo";
 import { ContactForm } from "@/features/contact/contact-form";
 
-export const metadata = createPageMetadata({
-  title: "Contact",
-  description:
-    "Start a conversation — project inquiries, collaborations and questions.",
-  path: "/contact",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getI18n();
+  return createPageMetadata({
+    title: t.sections.contactTitle,
+    description: t.meta.contactDesc,
+    path: "/contact",
+  });
+}
 
 const SOCIAL_LABELS = {
   github: "GitHub",
@@ -20,22 +25,22 @@ const SOCIAL_LABELS = {
 } as const;
 
 export default async function ContactPage() {
-  const profile = await content.getProfile();
+  const [profile, { t }] = await Promise.all([content.getProfile(), getI18n()]);
   const socialEntries = Object.entries(profile.socials).filter(
     (entry): entry is [keyof typeof SOCIAL_LABELS, string] => Boolean(entry[1]),
   );
 
   return (
-    <Section aria-label="Contact">
+    <Section aria-label={t.sections.contactTitle}>
       <SectionHeader
-        index="01 / Communication interface"
-        title="Contact"
-        lede="Project inquiries, collaborations or questions — the form goes straight to my inbox."
+        index={t.sections.contactIndex}
+        title={t.sections.contactTitle}
+        lede={t.sections.contactLede}
       />
       <div className="grid gap-10 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
         <Reveal className="space-y-4">
           <Card className="p-5">
-            <h3 className="technical-label">Direct channels</h3>
+            <h3 className="technical-label">{t.contact.directChannels}</h3>
             <ul className="mt-3 space-y-2.5 text-sm">
               <li>
                 <a
@@ -71,7 +76,7 @@ export default async function ContactPage() {
           </Card>
 
           <Card className="p-5">
-            <h3 className="technical-label">Status</h3>
+            <h3 className="technical-label">{t.sections.status}</h3>
             <p className="mt-3 flex items-start gap-2.5 text-sm text-ink-secondary">
               <span
                 aria-hidden="true"
@@ -80,7 +85,7 @@ export default async function ContactPage() {
               {profile.availability}
             </p>
             <p className="mt-2 text-xs text-ink-muted">
-              Based in {profile.location}
+              {t.contact.basedIn} {profile.location}
             </p>
           </Card>
         </Reveal>

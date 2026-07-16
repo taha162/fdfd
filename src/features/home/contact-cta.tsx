@@ -3,9 +3,10 @@ import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { Section } from "@/components/ui/section";
 import { content } from "@/lib/content";
+import { getI18n } from "@/lib/i18n/server";
 
 export async function ContactCta() {
-  const profile = await content.getProfile();
+  const [profile, { t }] = await Promise.all([content.getProfile(), getI18n()]);
 
   return (
     <Section className="border-t border-line">
@@ -15,16 +16,16 @@ export async function ContactCta() {
           className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,var(--color-canvas)_85%)]"
         />
         <div className="relative">
-          <p className="technical-label">Communication interface</p>
+          <p className="technical-label">{t.home.ctaEyebrow}</p>
           <h2 className="mx-auto mt-3 max-w-xl text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
-            Have a project in mind?
+            {t.home.ctaTitle}
           </h2>
           <p className="mx-auto mt-3 max-w-md text-ink-secondary">
             {profile.availability}.
           </p>
           <div className="mt-8">
             <Link href="/contact" className={buttonVariants({ size: "lg" })}>
-              Start a conversation
+              {t.actions.startConversation}
             </Link>
           </div>
         </div>

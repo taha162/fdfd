@@ -4,19 +4,23 @@ import { Reveal } from "@/components/ui/reveal";
 import { Section, SectionHeader } from "@/components/ui/section";
 import { SpotlightCard } from "@/components/ui/spotlight-card";
 import { content } from "@/lib/content";
+import { getI18n } from "@/lib/i18n/server";
 import { staggerDelay } from "@/lib/motion";
 import { ProjectCard } from "@/features/projects/project-card";
 
 export async function FeaturedProjects() {
-  const projects = await content.getFeaturedProjects();
+  const [projects, { t }] = await Promise.all([
+    content.getFeaturedProjects(),
+    getI18n(),
+  ]);
   if (projects.length === 0) return null;
 
   return (
-    <Section aria-labelledby="featured-projects-heading">
+    <Section aria-label={t.home.featuredTitle}>
       <SectionHeader
-        index="02 / Selected work"
-        title="Featured projects"
-        lede="Case studies with the reasoning behind them — problem, solution and what the work taught."
+        index={t.home.featuredIndex}
+        title={t.home.featuredTitle}
+        lede={t.home.featuredLede}
       />
       <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {projects.map((project, index) => (
@@ -34,7 +38,8 @@ export async function FeaturedProjects() {
           href="/projects"
           className="font-mono text-sm text-accent transition-colors hover:text-accent-bright"
         >
-          All projects →
+          {t.actions.allProjects} <span className="rtl:hidden">→</span>
+          <span className="hidden rtl:inline">←</span>
         </Link>
       </div>
     </Section>

@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { Container } from "@/components/ui/container";
 import type { Profile } from "@/lib/content";
+import { getI18n } from "@/lib/i18n/server";
 import { NAV_ITEMS } from "@/lib/navigation";
 
 const SOCIAL_LABELS = {
@@ -11,7 +12,8 @@ const SOCIAL_LABELS = {
   youtube: "YouTube",
 } as const;
 
-export function Footer({ profile }: { profile: Profile }) {
+export async function Footer({ profile }: { profile: Profile }) {
+  const { t } = await getI18n();
   const socialEntries = Object.entries(profile.socials).filter(
     (entry): entry is [keyof typeof SOCIAL_LABELS, string] => Boolean(entry[1]),
   );
@@ -27,8 +29,8 @@ export function Footer({ profile }: { profile: Profile }) {
           </p>
         </div>
 
-        <nav aria-label="Footer">
-          <h2 className="technical-label">Navigate</h2>
+        <nav aria-label={t.footer.navigate}>
+          <h2 className="technical-label">{t.footer.navigate}</h2>
           <ul className="mt-4 space-y-2">
             {NAV_ITEMS.map((item) => (
               <li key={item.href}>
@@ -36,7 +38,7 @@ export function Footer({ profile }: { profile: Profile }) {
                   href={item.href}
                   className="text-sm text-ink-secondary transition-colors hover:text-ink"
                 >
-                  {item.label}
+                  {t.nav[item.key]}
                 </Link>
               </li>
             ))}
@@ -44,7 +46,7 @@ export function Footer({ profile }: { profile: Profile }) {
         </nav>
 
         <div>
-          <h2 className="technical-label">Connect</h2>
+          <h2 className="technical-label">{t.footer.connect}</h2>
           <ul className="mt-4 space-y-2">
             <li>
               <a
@@ -73,11 +75,10 @@ export function Footer({ profile }: { profile: Profile }) {
       <div className="border-t border-line">
         <Container className="flex flex-col gap-2 py-6 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs text-ink-muted">
-            © {new Date().getFullYear()} {profile.fullName}. All rights
-            reserved.
+            © {new Date().getFullYear()} {profile.fullName}. {t.footer.rights}
           </p>
           <p className="font-mono text-[0.65rem] tracking-[0.18em] text-ink-muted uppercase">
-            Engineered with Next.js + Supabase
+            {t.footer.engineeredWith}
           </p>
         </Container>
       </div>

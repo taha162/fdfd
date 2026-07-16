@@ -1,29 +1,33 @@
+import type { Metadata } from "next";
+
 import { Section, SectionHeader } from "@/components/ui/section";
 import { content } from "@/lib/content";
+import { getI18n } from "@/lib/i18n/server";
 import { createPageMetadata } from "@/lib/seo";
 import { GalleryExplorer } from "@/features/gallery/gallery-explorer";
 
-export const revalidate = 300;
-
-export const metadata = createPageMetadata({
-  title: "Gallery",
-  description:
-    "Visual archive — editorial spreads, brand work, interfaces and photography.",
-  path: "/gallery",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getI18n();
+  return createPageMetadata({
+    title: t.sections.galleryTitle,
+    description: t.meta.galleryDesc,
+    path: "/gallery",
+  });
+}
 
 export default async function GalleryPage() {
-  const [categories, images] = await Promise.all([
+  const [categories, images, { t }] = await Promise.all([
     content.getGalleryCategories(),
     content.getGalleryImages(),
+    getI18n(),
   ]);
 
   return (
-    <Section aria-label="Gallery">
+    <Section aria-label={t.sections.galleryTitle}>
       <SectionHeader
-        index="01 / Visual archive"
-        title="Gallery"
-        lede="Selected work across editorial design, brand visuals, interfaces and photography."
+        index={t.sections.galleryIndex}
+        title={t.sections.galleryTitle}
+        lede={t.sections.galleryLede}
       />
       <GalleryExplorer categories={categories} images={images} />
     </Section>

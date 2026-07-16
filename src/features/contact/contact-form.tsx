@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Field } from "@/components/ui/field";
 import { Input, Textarea } from "@/components/ui/input";
+import { useI18n } from "@/lib/i18n/provider";
 
 import { submitContactMessage } from "./actions";
 import {
@@ -25,6 +26,7 @@ function describedBy(id: string, hasError: boolean): string | undefined {
 const formLoadedAt = Date.now();
 
 export function ContactForm({ fallbackEmail }: { fallbackEmail: string }) {
+  const { t } = useI18n();
   const [result, setResult] = useState<ContactResult | null>(null);
   const [isPending, startTransition] = useTransition();
 
@@ -77,17 +79,16 @@ export function ContactForm({ fallbackEmail }: { fallbackEmail: string }) {
             />
           </svg>
         </span>
-        <h3 className="mt-5 text-lg font-semibold">Message received</h3>
+        <h3 className="mt-5 text-lg font-semibold">{t.contact.received}</h3>
         <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-ink-secondary">
-          Thanks for reaching out — I read every message and will reply to your
-          email as soon as I can.
+          {t.contact.receivedBody}
         </p>
         <Button
           variant="secondary"
           className="mt-6"
           onClick={() => setResult(null)}
         >
-          Send another message
+          {t.actions.sendAnother}
         </Button>
       </Card>
     );
@@ -136,7 +137,7 @@ export function ContactForm({ fallbackEmail }: { fallbackEmail: string }) {
 
       <div className="grid gap-5 sm:grid-cols-2">
         <Field
-          label="Name"
+          label={t.contact.name}
           htmlFor="contact-name"
           required
           error={errors.name?.message}
@@ -150,7 +151,7 @@ export function ContactForm({ fallbackEmail }: { fallbackEmail: string }) {
           />
         </Field>
         <Field
-          label="Email"
+          label={t.contact.email}
           htmlFor="contact-email"
           required
           error={errors.email?.message}
@@ -170,7 +171,7 @@ export function ContactForm({ fallbackEmail }: { fallbackEmail: string }) {
       </div>
 
       <Field
-        label="Subject"
+        label={t.contact.subject}
         htmlFor="contact-subject"
         required
         error={errors.subject?.message}
@@ -188,7 +189,7 @@ export function ContactForm({ fallbackEmail }: { fallbackEmail: string }) {
       </Field>
 
       <Field
-        label="Message"
+        label={t.contact.message}
         htmlFor="contact-message"
         required
         error={errors.message?.message}
@@ -213,7 +214,7 @@ export function ContactForm({ fallbackEmail }: { fallbackEmail: string }) {
         disabled={isPending}
         aria-busy={isPending}
       >
-        {isPending ? "Sending…" : "Send message"}
+        {isPending ? t.actions.sending : t.actions.sendMessage}
       </Button>
     </form>
   );

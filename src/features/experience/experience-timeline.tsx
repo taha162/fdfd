@@ -2,21 +2,22 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Reveal } from "@/components/ui/reveal";
 import type { Experience, ExperienceKind } from "@/lib/content";
+import { getI18n } from "@/lib/i18n/server";
 import { formatDateRange } from "@/lib/utils";
 
-const KIND_LABELS: Record<ExperienceKind, string> = {
-  work: "Work",
-  internship: "Internship",
-  volunteer: "Volunteer",
-};
-
-function TimelineEntry({ experience }: { experience: Experience }) {
+function TimelineEntry({
+  experience,
+  kindLabel,
+}: {
+  experience: Experience;
+  kindLabel: string;
+}) {
   return (
-    <div className="relative pl-8 sm:pl-10">
-      {/* Timeline node */}
+    <div className="relative ps-8 sm:ps-10">
+      {/* Timeline node — sits on the leading edge in both directions. */}
       <span
         aria-hidden="true"
-        className="absolute top-7 left-0 h-2.5 w-2.5 -translate-x-[4.5px] rounded-full border-2 border-accent bg-canvas"
+        className="absolute start-0 top-7 h-2.5 w-2.5 -translate-x-[4.5px] rounded-full border-2 border-accent bg-canvas rtl:translate-x-[4.5px]"
       />
       <Card className="p-6">
         <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
@@ -27,7 +28,7 @@ function TimelineEntry({ experience }: { experience: Experience }) {
         </div>
         <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
           <p className="text-sm text-accent">{experience.organization}</p>
-          <Badge>{KIND_LABELS[experience.kind]}</Badge>
+          <Badge>{kindLabel}</Badge>
           {experience.location ? (
             <p className="text-xs text-ink-muted">{experience.location}</p>
           ) : null}
@@ -57,10 +58,7 @@ function TimelineEntry({ experience }: { experience: Experience }) {
         ) : null}
 
         {experience.technologies.length > 0 ? (
-          <ul
-            aria-label="Tools and technologies"
-            className="mt-5 flex flex-wrap gap-1.5"
-          >
+          <ul className="mt-5 flex flex-wrap gap-1.5">
             {experience.technologies.map((tech) => (
               <li key={tech}>
                 <Badge>{tech}</Badge>
@@ -73,17 +71,23 @@ function TimelineEntry({ experience }: { experience: Experience }) {
   );
 }
 
-export function ExperienceTimeline({
+export async function ExperienceTimeline({
   experiences,
 }: {
   experiences: Experience[];
 }) {
+  const { t } = await getI18n();
+  const kindLabel: Record<ExperienceKind, string> = t.experienceKind;
+
   return (
-    <ol className="relative space-y-6 border-l border-line">
+    <ol className="relative space-y-6 border-s border-line">
       {experiences.map((experience, index) => (
         <li key={experience.id}>
           <Reveal delay={Math.min(index * 0.05, 0.2)}>
-            <TimelineEntry experience={experience} />
+            <TimelineEntry
+              experience={experience}
+              kindLabel={kindLabel[experience.kind]}
+            />
           </Reveal>
         </li>
       ))}

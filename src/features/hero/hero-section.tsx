@@ -4,13 +4,15 @@ import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { content } from "@/lib/content";
+import { getI18n } from "@/lib/i18n/server";
 
 import { HeroVisual } from "./hero-visual";
 
 export async function HeroSection() {
-  const [profile, hero] = await Promise.all([
+  const [profile, hero, { t }] = await Promise.all([
     content.getProfile(),
     content.getHero(),
+    getI18n(),
   ]);
 
   return (
@@ -30,7 +32,10 @@ export async function HeroSection() {
             {profile.missionStatement}
           </p>
 
-          <ul aria-label="Specialties" className="mt-7 flex flex-wrap gap-2">
+          <ul
+            aria-label={t.sections.skillsTitle}
+            className="mt-7 flex flex-wrap gap-2"
+          >
             {hero.specialties.map((specialty) => (
               <li key={specialty}>
                 <Badge>{specialty}</Badge>
@@ -40,13 +45,13 @@ export async function HeroSection() {
 
           <div className="mt-9 flex flex-wrap gap-3">
             <Link href="/projects" className={buttonVariants({ size: "lg" })}>
-              View projects
+              {t.actions.viewProjects}
             </Link>
             <Link
               href="/contact"
               className={buttonVariants({ variant: "secondary", size: "lg" })}
             >
-              Get in touch
+              {t.actions.getInTouch}
             </Link>
           </div>
 

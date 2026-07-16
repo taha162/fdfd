@@ -11,6 +11,7 @@ import { MediaImage } from "@/components/ui/media-image";
 import { Reveal } from "@/components/ui/reveal";
 import { content } from "@/lib/content";
 import { siteUrl } from "@/lib/env";
+import { getI18n } from "@/lib/i18n/server";
 
 export const revalidate = 300;
 
@@ -51,23 +52,29 @@ export async function generateMetadata({
   };
 }
 
-/** Long-form sections, rendered only when the field has content. */
+/** Long-form sections, rendered only when the field has content. Titles come
+ *  from the dictionary; `tk` indexes into `t.project`. */
 const CASE_STUDY_SECTIONS = [
-  { key: "problem", index: "01", title: "Problem" },
-  { key: "solution", index: "02", title: "Solution" },
-  { key: "architecture", index: "03", title: "Architecture" },
-  { key: "challenges", index: "04", title: "Challenges" },
-  { key: "lessonsLearned", index: "05", title: "Lessons learned" },
+  { key: "problem", tk: "problem", index: "01" },
+  { key: "solution", tk: "solution", index: "02" },
+  { key: "architecture", tk: "architecture", index: "03" },
+  { key: "challenges", tk: "challenges", index: "04" },
+  { key: "lessonsLearned", tk: "lessons", index: "05" },
 ] as const;
 
 export default async function ProjectPage({ params }: ProjectPageProps) {
   const { slug } = await params;
-  const project = await content.getProjectBySlug(slug);
+  const [project, { t }] = await Promise.all([
+    content.getProjectBySlug(slug),
+    getI18n(),
+  ]);
   if (!project) notFound();
 
   const externalLinks = [
     project.githubUrl ? { label: "GitHub", href: project.githubUrl } : null,
-    project.liveUrl ? { label: "Live demo", href: project.liveUrl } : null,
+    project.liveUrl
+      ? { label: t.project.viewLive, href: project.liveUrl }
+      : null,
   ].filter((link): link is { label: string; href: string } => link !== null);
 
   return (
@@ -100,12 +107,14 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
 
       <header className="border-b border-line">
         <Container className="py-14 sm:py-20">
-          <nav aria-label="Breadcrumb">
+          <nav aria-label={t.project.breadcrumb}>
             <Link
               href="/projects"
               className="font-mono text-xs tracking-[0.18em] text-ink-muted uppercase transition-colors hover:text-ink"
             >
-              ← Projects
+              <span className="rtl:hidden">←</span>
+              <span className="hidden rtl:inline">→</span>{" "}
+              {t.project.breadcrumb}
             </Link>
           </nav>
           <h1 className="mt-6 max-w-3xl text-3xl font-semibold tracking-tight text-balance sm:text-5xl">
@@ -156,7 +165,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
 
       <Container className="grid gap-12 py-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,18rem)] lg:gap-16">
         <div className="space-y-12">
-          {CASE_STUDY_SECTIONS.map(({ key, index, title }) => {
+          {CASE_STUDY_SECTIONS.map(({ key, index, tk }) => {
             const body = project[key];
             if (!body.trim()) return null;
             return (
@@ -169,7 +178,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
                     id={`section-${key}`}
                     className="mt-2 text-xl font-semibold tracking-tight"
                   >
-                    {title}
+                    {t.project[tk]}
                   </h2>
                   <div className="mt-4">
                     <Markdown>{body}</Markdown>
@@ -180,12 +189,12 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
           })}
 
           {project.images.length > 1 ? (
-            <section aria-label="Project gallery">
+            <section aria-label={t.project.gallery}>
               <p className="technical-label" aria-hidden="true">
                 06
               </p>
               <h2 className="mt-2 text-xl font-semibold tracking-tight">
-                Gallery
+                {t.project.gallery}
               </h2>
               <ul className="mt-4 grid gap-4 sm:grid-cols-2">
                 {project.images.map((image) => (
@@ -215,7 +224,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
         <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
           {project.metrics.length > 0 ? (
             <Card className="p-5">
-              <h2 className="technical-label">Measured results</h2>
+              <h2 className="technical-label">{t.project.measuredResults}</h2>
               <dl className="mt-4 space-y-4">
                 {project.metrics.map((metric) => (
                   <div
@@ -240,17 +249,17 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
           ) : null}
 
           <Card className="p-5">
-            <h2 className="technical-label">Module info</h2>
+            <h2 className="technical-label">{t.project.moduleInfo}</h2>
             <dl className="mt-3 space-y-2 text-sm">
               <div className="flex justify-between gap-4">
-                <dt className="text-ink-muted">Last updated</dt>
+                <dt className="text-ink-muted">{t.project.lastUpdated}</dt>
                 <dd className="font-mono text-xs text-ink-secondary">
                   {project.updatedAt.slice(0, 10)}
                 </dd>
               </div>
               <div className="flex justify-between gap-4">
-                <dt className="text-ink-muted">Status</dt>
-                <dd className="text-ink-secondary">Published</dd>
+                <dt className="text-ink-muted">{t.project.status}</dt>
+                <dd className="text-ink-secondary">{t.project.published}</dd>
               </div>
             </dl>
           </Card>

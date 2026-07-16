@@ -1,94 +1,89 @@
-import {
-  defaultAwards,
-  defaultCertifications,
-  defaultEducation,
-  defaultExperiences,
-  defaultGalleryCategories,
-  defaultGalleryImages,
-  defaultHero,
-  defaultMetrics,
-  defaultPhilosophy,
-  defaultProfile,
-  defaultProjects,
-  defaultSkills,
-  defaultWorkshops,
-} from "./content-data";
+import { englishDataset, getDataset } from "./datasets";
 import type { ContentRepository } from "./repository";
-import type { ProjectSummary } from "./types";
+import type { ProjectDetail, ProjectSummary } from "./types";
 
-function toSummary(project: (typeof defaultProjects)[number]): ProjectSummary {
+function toSummary(project: ProjectDetail): ProjectSummary {
   const { id, slug, title, tagline, featured, technologies, coverImage } =
     project;
   return { id, slug, title, tagline, featured, technologies, coverImage };
 }
 
 /**
- * Repository serving the CV-derived dataset from module scope. Active
- * whenever Supabase env vars are absent — keeping local development and
- * previews fully functional with zero external services.
+ * Repository serving the CV-derived dataset from module scope, localized to
+ * the request's locale (English or Arabic). Active whenever Supabase env vars
+ * are absent — keeping local development and previews fully functional with
+ * zero external services.
+ *
+ * Slug/id listings read the English dataset directly so they never touch the
+ * locale cookie (keeps `generateStaticParams` build-safe); the values are
+ * identical across locales.
  */
 export class StaticContentRepository implements ContentRepository {
   async getProfile() {
-    return defaultProfile;
+    return (await getDataset()).profile;
   }
 
   async getHero() {
-    return defaultHero;
+    return (await getDataset()).hero;
   }
 
   async getMetrics() {
-    return defaultMetrics;
+    return (await getDataset()).metrics;
   }
 
   async getPhilosophy() {
-    return defaultPhilosophy;
+    return (await getDataset()).philosophy;
   }
 
   async getAwards() {
-    return defaultAwards;
+    return (await getDataset()).awards;
   }
 
   async getWorkshops() {
-    return defaultWorkshops;
+    return (await getDataset()).workshops;
   }
 
   async getSkills() {
-    return [...defaultSkills];
+    return [...(await getDataset()).skills];
   }
 
   async getExperiences() {
-    return [...defaultExperiences];
+    return [...(await getDataset()).experiences];
   }
 
   async getEducation() {
-    return [...defaultEducation];
+    return [...(await getDataset()).education];
   }
 
   async getCertifications() {
-    return [...defaultCertifications];
+    return [...(await getDataset()).certifications];
   }
 
   async getProjectSummaries() {
-    return defaultProjects.map(toSummary);
+    return (await getDataset()).projects.map(toSummary);
   }
 
   async getFeaturedProjects() {
-    return defaultProjects.filter((p) => p.featured).map(toSummary);
+    return (await getDataset()).projects
+      .filter((p) => p.featured)
+      .map(toSummary);
   }
 
   async getProjectBySlug(slug: string) {
-    return defaultProjects.find((p) => p.slug === slug) ?? null;
+    return (await getDataset()).projects.find((p) => p.slug === slug) ?? null;
   }
 
   async getProjectSlugs() {
-    return defaultProjects.map((p) => p.slug);
+    // Locale-independent — read English directly so the cookie store is never
+    // touched during static param generation.
+    return englishDataset.projects.map((p) => p.slug);
   }
 
   async getGalleryCategories() {
-    return [...defaultGalleryCategories];
+    return [...(await getDataset()).galleryCategories];
   }
 
   async getGalleryImages() {
-    return [...defaultGalleryImages];
+    return [...(await getDataset()).galleryImages];
   }
 }

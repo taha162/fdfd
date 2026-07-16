@@ -1,14 +1,22 @@
 import { Card } from "@/components/ui/card";
 import { Section, SectionHeader } from "@/components/ui/section";
 import type { Education } from "@/lib/content";
+import { getI18n } from "@/lib/i18n/server";
 import { formatDateRange } from "@/lib/utils";
 
-export function EducationList({ education }: { education: Education[] }) {
+export async function EducationList({ education }: { education: Education[] }) {
   if (education.length === 0) return null;
+  const { t } = await getI18n();
 
   return (
-    <Section className="border-t border-line" aria-label="Education">
-      <SectionHeader index="02 / Education" title="Education" />
+    <Section
+      className="border-t border-line"
+      aria-label={t.sections.educationTitle}
+    >
+      <SectionHeader
+        index={t.sections.educationIndex}
+        title={t.sections.educationTitle}
+      />
       <ol className="space-y-4">
         {education.map((entry) => (
           <li key={entry.id}>
