@@ -179,10 +179,20 @@ export function WorldScene({ instant, coarse }: WorldSceneProps) {
       />
 
       {STATIONS.map((station, index) => {
-        const x = wide ? station.wideX : 0;
         const props = { animate };
+        // Narrow viewports stack text over the scene, so models must never
+        // sit behind copy: the hero nexus parks high and deep (above the
+        // heading, dimmed by fog), and the remaining stations recede and
+        // shrink so section text always reads over them.
+        const isHero = index === 0;
+        const position: [number, number, number] = wide
+          ? [station.wideX, station.y, 0]
+          : isHero
+            ? [0, station.y + 2.15, -2.3]
+            : [0, station.y, -1.2];
+        const scale = wide ? 1 : isHero ? 0.62 : 0.85;
         return (
-          <group key={station.y} position={[x, station.y, 0]}>
+          <group key={station.y} position={position} scale={scale}>
             {index === 0 && <HeroReactor {...props} />}
             {index === 1 && <GearTrain {...props} />}
             {index === 2 && <RoboticArm {...props} />}

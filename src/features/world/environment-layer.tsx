@@ -29,9 +29,12 @@ export function EnvironmentLayer() {
   const [webglSupported, setWebglSupported] = useState<boolean | null>(null);
 
   useEffect(() => {
-    // Deferred a tick so detection never blocks first paint. setTimeout
-    // (not rAF) so background-opened tabs still mount the world.
-    const timer = window.setTimeout(() => {
+    // First-load smoothness: three.js (~hundreds of KB) must never compete
+    // with hydration and first interaction. Detection + mount are deferred to
+    // the browser's idle time (capped at 1.5s so it always happens); Safari
+    // lacks requestIdleCallback, so it falls back to a short timeout. The CSS
+    // atmosphere covers the gap seamlessly — same palette, same grid.
+    const detect = () => {
       try {
         const probe = document.createElement("canvas");
         setWebglSupported(
@@ -40,8 +43,26 @@ export function EnvironmentLayer() {
       } catch {
         setWebglSupported(false);
       }
-    }, 0);
-    return () => window.clearTimeout(timer);
+    };
+
+    const w = window as Window & {
+      requestIdleCallback?: (
+        cb: () => void,
+        opts?: { timeout: number },
+      ) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    let idleId: number | undefined;
+    let timer: number | undefined;
+    if (typeof w.requestIdleCallback === "function") {
+      idleId = w.requestIdleCallback(detect, { timeout: 1500 });
+    } else {
+      timer = window.setTimeout(detect, 700);
+    }
+    return () => {
+      if (idleId !== undefined) w.cancelIdleCallback?.(idleId);
+      if (timer !== undefined) window.clearTimeout(timer);
+    };
   }, []);
 
   if (!webglSupported) return <Atmosphere />;

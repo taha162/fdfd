@@ -118,6 +118,15 @@
   }
 }
 
+/* Arabic is a connected script — letterspacing breaks letter joining, so all
+   tracking (mono labels, marquees, brand) collapses to zero in Arabic mode.
+   Deliberately unlayered: unlayered CSS outranks Tailwind's utilities layer,
+   which a rule inside @layer base could not. */
+html[lang="ar"]
+  :is(h1, h2, h3, h4, p, a, span, li, dt, dd, button, label, figcaption, time) {
+  letter-spacing: 0;
+}
+
 /* Frosted panel used for the sticky header and overlays only —
    backdrop-filter is expensive, so it is not a general card treatment. */
 @utility glass {

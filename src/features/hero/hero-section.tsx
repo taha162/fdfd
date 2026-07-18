@@ -19,6 +19,13 @@ export async function HeroSection() {
     // The technical grid behind the hero comes from the site-wide Atmosphere,
     // so the environment continues seamlessly past the section boundary.
     <section className="relative overflow-hidden border-b border-line">
+      {/* Mobile text protection: the 3D nexus parks high behind the heading
+          on narrow screens; this soft vignette keeps copy readable over any
+          ring tails without dimming the scene on desktop. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_80%_62%_at_50%_45%,rgb(11_12_14/0.66),transparent_72%)] lg:hidden"
+      />
       <Container className="relative grid items-center gap-14 py-20 sm:py-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:py-32">
         <div>
           <p className="mb-5 technical-label">{hero.eyebrow}</p>

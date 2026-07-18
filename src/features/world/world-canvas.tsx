@@ -53,7 +53,11 @@ export default function WorldCanvas() {
       : [1, 1.75];
 
   return (
-    <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10">
+    // Fades in over the CSS atmosphere so the world arrives, never pops.
+    <div
+      aria-hidden="true"
+      className="pointer-events-none fixed inset-0 -z-10 animate-fade-in [animation-duration:1.2s]"
+    >
       <Canvas
         dpr={dpr}
         camera={{ fov: 50, position: [0, 0, 8] }}

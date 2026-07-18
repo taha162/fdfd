@@ -3,7 +3,7 @@
 import { Detailed } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
-import type { Group, Mesh } from "three";
+import type { Group, LineBasicMaterial, Mesh } from "three";
 
 import { makeGearGeometry } from "./gear-geometry";
 
@@ -40,6 +40,7 @@ function ringPositions(
 }
 
 export function HeroReactor({ animate }: ModelProps) {
+  const root = useRef<Group>(null);
   const housing = useRef<Group>(null);
   const gimbalOuter = useRef<Group>(null);
   const gimbalMid = useRef<Group>(null);
@@ -47,9 +48,24 @@ export function HeroReactor({ animate }: ModelProps) {
   const core = useRef<Mesh>(null);
   const cage = useRef<Mesh>(null);
   const satellites = useRef<Group>(null);
+  const webMat = useRef<LineBasicMaterial>(null);
+  const electronA = useRef<Mesh>(null);
+  const electronB = useRef<Mesh>(null);
 
   const bolts = useMemo(() => ringPositions(12, 1.98), []);
   const nodes = useMemo(() => ringPositions(8, 2.35), []);
+
+  // Neural halo: each orbit node links to its neighbour and to the node three
+  // steps away — a synapse web that spins with the satellites and pulses.
+  const webEdges = useMemo(() => {
+    const points: number[] = [];
+    const count = nodes.length;
+    for (let i = 0; i < count; i++) {
+      points.push(...nodes[i], ...nodes[(i + 1) % count]);
+      points.push(...nodes[i], ...nodes[(i + 3) % count]);
+    }
+    return new Float32Array(points);
+  }, [nodes]);
 
   useFrame((state, delta) => {
     if (!animate) return;
@@ -64,6 +80,32 @@ export function HeroReactor({ animate }: ModelProps) {
       core.current.rotation.y += delta * 0.7;
       core.current.scale.setScalar(1 + Math.sin(t * 1.8) * 0.05);
     }
+
+    // Gentle precession of the whole nexus — alive, never restless.
+    if (root.current) {
+      root.current.rotation.x = Math.sin(t * 0.12) * 0.1;
+      root.current.rotation.y = Math.sin(t * 0.09) * 0.08;
+    }
+    // Synapse pulse along the neural halo.
+    if (webMat.current) {
+      webMat.current.opacity = 0.1 + (Math.sin(t * 1.1) + 1) * 0.06;
+    }
+    // Electrons tracing their tilted orbits.
+    const orbit = t * 0.85;
+    if (electronA.current) {
+      electronA.current.position.set(
+        Math.cos(orbit) * 2.75,
+        Math.sin(orbit) * 2.75,
+        0,
+      );
+    }
+    if (electronB.current) {
+      electronB.current.position.set(
+        Math.cos(-orbit * 1.25 + 2) * 2.75,
+        Math.sin(-orbit * 1.25 + 2) * 2.75,
+        0,
+      );
+    }
   });
 
   const pivot = (
@@ -74,7 +116,7 @@ export function HeroReactor({ animate }: ModelProps) {
   );
 
   return (
-    <group>
+    <group ref={root}>
       {/* Containment housing — a beveled ring studded with bolts. Physical
           clearcoat gives it a machined, anodised sheen. */}
       <group ref={housing}>
@@ -102,7 +144,7 @@ export function HeroReactor({ animate }: ModelProps) {
         ))}
       </group>
 
-      {/* Orbiting nodes on a wider ring. */}
+      {/* Neural halo — orbit nodes joined by a pulsing synapse web (AI). */}
       <group ref={satellites}>
         {nodes.map(([x, y, z], i) => (
           <mesh key={`${x},${y}`} position={[x, y, z]} castShadow>
@@ -115,6 +157,52 @@ export function HeroReactor({ animate }: ModelProps) {
             />
           </mesh>
         ))}
+        <lineSegments>
+          <bufferGeometry>
+            <bufferAttribute
+              attach="attributes-position"
+              args={[webEdges, 3]}
+            />
+          </bufferGeometry>
+          <lineBasicMaterial
+            ref={webMat}
+            color={ACCENT}
+            transparent
+            opacity={0.14}
+          />
+        </lineSegments>
+      </group>
+
+      {/* Atomic accents — two electrons tracing tilted orbits. */}
+      <group rotation={[Math.PI / 3, 0.4, 0]}>
+        <mesh>
+          <torusGeometry args={[2.75, 0.005, 8, 96]} />
+          <meshBasicMaterial color={STEEL} transparent opacity={0.14} />
+        </mesh>
+        <mesh ref={electronA}>
+          <sphereGeometry args={[0.07, 12, 12]} />
+          <meshStandardMaterial
+            color={ACCENT}
+            emissive={ACCENT}
+            emissiveIntensity={2}
+            toneMapped={false}
+          />
+        </mesh>
+      </group>
+      <group rotation={[-Math.PI / 3.2, -0.5, 0.3]}>
+        <mesh>
+          <torusGeometry args={[2.75, 0.005, 8, 96]} />
+          <meshBasicMaterial color={STEEL} transparent opacity={0.14} />
+        </mesh>
+        <mesh ref={electronB}>
+          <sphereGeometry args={[0.07, 12, 12]} />
+          <meshStandardMaterial
+            color={ACCENT}
+            emissive={ACCENT}
+            emissiveIntensity={2}
+            toneMapped={false}
+          />
+        </mesh>
       </group>
 
       {/* Three segmented gimbals with pivot hardware at their axes. */}
