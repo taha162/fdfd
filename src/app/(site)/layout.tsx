@@ -1,6 +1,7 @@
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
 import { SkipLink } from "@/components/layout/skip-link";
+import { SpaceBackdrop } from "@/components/layout/space-backdrop";
 import { content } from "@/lib/content";
 import { EnvironmentLayer } from "@/features/world/environment-layer";
 
@@ -17,6 +18,7 @@ export default async function SiteLayout({
 
   return (
     <>
+      <SpaceBackdrop />
       <EnvironmentLayer />
       <SkipLink />
       <Header brand={compactName(profile.fullName)} />

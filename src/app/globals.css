@@ -127,6 +127,12 @@ html[lang="ar"]
   letter-spacing: 0;
 }
 
+/* Arabic ascenders and diacritics need more room than the tight display
+   leading the Latin headings use, so headings relax in Arabic mode. */
+html[lang="ar"] :is(h1, h2) {
+  line-height: 1.35;
+}
+
 /* Frosted surface for the sticky header, floating nav and overlays. The blur
    comes from Tailwind's backdrop utilities via @apply, which emit both the
    standard and -webkit- properties (the latter is required on iOS Safari — a
@@ -218,6 +224,81 @@ html[lang="ar"]
     rgb(139 92 246 / 0.06),
     transparent 70%
   );
+}
+
+/* ────────────────────────────────────────────────────────────────────────────
+   Deep-space backdrop (components/layout/space-backdrop). Sits behind the 3D
+   canvas and renders whether or not WebGL is available, so the site always has
+   a horizon: a broad halo of light at the top of the journey over a tiled
+   star field. Driven by --journey like the atmosphere.
+   ──────────────────────────────────────────────────────────────────────────── */
+.space-backdrop {
+  --journey: 0;
+}
+
+/* The halo burns brightest at the top of the page and fades on descent. */
+.space-aurora {
+  opacity: max(0, calc(1 - var(--journey) * 2.2));
+  background:
+    radial-gradient(
+      ellipse 62% 40% at 50% -8%,
+      rgb(139 92 246 / 0.32),
+      transparent 64%
+    ),
+    radial-gradient(
+      ellipse 34% 22% at 50% -3%,
+      rgb(196 181 253 / 0.24),
+      transparent 62%
+    );
+}
+
+/* Tiled star field — five gradient "stars" repeated at different scales, so
+   the density reads as random without a texture request. */
+.space-stars {
+  opacity: 0.75;
+  background-image:
+    radial-gradient(
+      1.2px 1.2px at 18% 22%,
+      rgb(255 255 255 / 0.55),
+      transparent 60%
+    ),
+    radial-gradient(
+      1px 1px at 72% 12%,
+      rgb(255 255 255 / 0.4),
+      transparent 60%
+    ),
+    radial-gradient(
+      1px 1px at 42% 68%,
+      rgb(214 200 255 / 0.5),
+      transparent 60%
+    ),
+    radial-gradient(
+      1.4px 1.4px at 88% 54%,
+      rgb(255 255 255 / 0.38),
+      transparent 60%
+    ),
+    radial-gradient(1px 1px at 8% 76%, rgb(255 255 255 / 0.32), transparent 60%);
+  background-size:
+    420px 420px,
+    320px 320px,
+    500px 500px,
+    380px 380px,
+    460px 460px;
+}
+
+/* Hero spec chips drift gently around the 3D object. The global
+   reduced-motion override freezes them. */
+.chip-float {
+  animation: chip-float 7s var(--ease-precise) infinite alternate;
+}
+
+@keyframes chip-float {
+  from {
+    transform: translateY(-5px);
+  }
+  to {
+    transform: translateY(5px);
+  }
 }
 
 /* Static schematics that stand in for the 3D world — hidden the moment the

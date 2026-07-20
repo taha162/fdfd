@@ -38,7 +38,7 @@ export function SectionHeader({
       <p className="mb-3 technical-label" aria-hidden="true">
         {index}
       </p>
-      <h2 className="text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
+      <h2 className="text-3xl leading-[1.1] font-semibold tracking-tight text-balance sm:text-4xl lg:text-5xl">
         {title}
       </h2>
       {lede ? (
