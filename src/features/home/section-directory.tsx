@@ -34,7 +34,7 @@ export async function SectionDirectory() {
           <li key={destination.href}>
             <Reveal delay={staggerDelay(index)} className="h-full">
               <SpotlightCard>
-                <Card className="group relative flex h-full flex-col p-5 transition-colors duration-200 focus-within:border-accent hover:border-line-strong">
+                <Card className="group relative flex h-full flex-col p-5 backdrop-blur-md transition-colors duration-200 focus-within:border-accent hover:border-line-strong">
                   <div className="flex items-baseline justify-between">
                     <p className="technical-label" aria-hidden="true">
                       {destination.index}

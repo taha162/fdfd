@@ -3,7 +3,7 @@
 import { Detailed } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
-import type { Group, LineBasicMaterial, Mesh } from "three";
+import type { Group, Mesh } from "three";
 
 import { makeGearGeometry } from "./gear-geometry";
 
@@ -20,256 +20,206 @@ const CASING = { metalness: 0.6, roughness: 0.55 } as const;
 type ModelProps = {
   /** When false, the model holds still (reduced motion). */
   animate: boolean;
+  /** Low-power heuristic: drop mesh/particle detail on weak GPUs. */
+  coarse?: boolean;
 };
 
 /* ─────────────────────────────────────────────────────────────────────────────
-   MECHATRONICS · the hero reactor — a machined containment housing, three
-   segmented counter-rotating gimbals with visible pivots, a caged faceted
-   energy core, and a ring of orbiting nodes. The signature centerpiece.
+   MECHATRONICS · the hero — a "cognition core": a glowing translucent orb held
+   in three precision gyro rings, wrapped by a fine geodesic neural net, with
+   data nodes tracing tilted orbits inside a soft particle halo. Engineering
+   (rings) + intelligence (core) + AI (net + orbits), all smooth curvature.
    ───────────────────────────────────────────────────────────────────────────── */
 
-/** Evenly spaced positions on a circle in the XY plane. */
-function ringPositions(
-  count: number,
-  radius: number,
-): [number, number, number][] {
-  return Array.from({ length: count }, (_, i) => {
-    const a = (i / count) * Math.PI * 2;
-    return [Math.cos(a) * radius, Math.sin(a) * radius, 0];
-  });
+/** Deterministic points scattered on a spherical shell (stable across renders). */
+function haloPoints(count: number, radius: number): Float32Array {
+  const p = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) {
+    const h1 = Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1;
+    const h2 = Math.abs(Math.sin(i * 78.233) * 43758.5453) % 1;
+    const h3 = Math.abs(Math.sin(i * 37.719) * 43758.5453) % 1;
+    const theta = h1 * Math.PI * 2;
+    const phi = Math.acos(2 * h2 - 1);
+    const r = radius * (0.82 + h3 * 0.18);
+    p[i * 3] = Math.sin(phi) * Math.cos(theta) * r;
+    p[i * 3 + 1] = Math.sin(phi) * Math.sin(theta) * r;
+    p[i * 3 + 2] = Math.cos(phi) * r;
+  }
+  return p;
 }
 
-export function HeroReactor({ animate }: ModelProps) {
+type OrbitDef = {
+  r: number;
+  tilt: [number, number, number];
+  speed: number;
+  phase: number;
+};
+
+export function HeroReactor({ animate, coarse = false }: ModelProps) {
   const root = useRef<Group>(null);
-  const housing = useRef<Group>(null);
-  const gimbalOuter = useRef<Group>(null);
-  const gimbalMid = useRef<Group>(null);
-  const gimbalInner = useRef<Group>(null);
-  const core = useRef<Mesh>(null);
-  const cage = useRef<Mesh>(null);
-  const satellites = useRef<Group>(null);
-  const webMat = useRef<LineBasicMaterial>(null);
-  const electronA = useRef<Mesh>(null);
-  const electronB = useRef<Mesh>(null);
+  const ringA = useRef<Mesh>(null);
+  const ringB = useRef<Mesh>(null);
+  const ringC = useRef<Mesh>(null);
+  const net = useRef<Mesh>(null);
+  const shell = useRef<Mesh>(null);
+  const heart = useRef<Mesh>(null);
+  const nodeRefs = useRef<(Mesh | null)[]>([]);
 
-  const bolts = useMemo(() => ringPositions(12, 1.98), []);
-  const nodes = useMemo(() => ringPositions(8, 2.35), []);
+  // Fine geodesic net: a high-subdivision icosphere read as smooth curvature,
+  // trimmed a level on weak GPUs.
+  const netDetail = coarse ? 2 : 3;
 
-  // Neural halo: each orbit node links to its neighbour and to the node three
-  // steps away — a synapse web that spins with the satellites and pulses.
-  const webEdges = useMemo(() => {
-    const points: number[] = [];
-    const count = nodes.length;
-    for (let i = 0; i < count; i++) {
-      points.push(...nodes[i], ...nodes[(i + 1) % count]);
-      points.push(...nodes[i], ...nodes[(i + 3) % count]);
-    }
-    return new Float32Array(points);
-  }, [nodes]);
+  const orbits = useMemo<OrbitDef[]>(
+    () => [
+      { r: 2.35, tilt: [Math.PI / 3, 0.3, 0], speed: 0.7, phase: 0 },
+      { r: 2.35, tilt: [-Math.PI / 3.1, -0.5, 0.4], speed: -0.55, phase: 2.1 },
+      { r: 2.05, tilt: [Math.PI / 2.3, 0.9, 0.2], speed: 0.9, phase: 4 },
+    ],
+    [],
+  );
+
+  const halo = useMemo(() => haloPoints(coarse ? 90 : 190, 2.6), [coarse]);
 
   useFrame((state, delta) => {
     if (!animate) return;
     const t = state.clock.elapsedTime;
-    if (housing.current) housing.current.rotation.z -= delta * 0.06;
-    if (gimbalOuter.current) gimbalOuter.current.rotation.z += delta * 0.3;
-    if (gimbalMid.current) gimbalMid.current.rotation.x += delta * -0.45;
-    if (gimbalInner.current) gimbalInner.current.rotation.y += delta * 0.6;
-    if (satellites.current) satellites.current.rotation.z += delta * 0.22;
-    if (cage.current) cage.current.rotation.y -= delta * 0.35;
-    if (core.current) {
-      core.current.rotation.y += delta * 0.7;
-      core.current.scale.setScalar(1 + Math.sin(t * 1.8) * 0.05);
+
+    // Three precision rings drift on independent axes.
+    if (ringA.current) ringA.current.rotation.z += delta * 0.28;
+    if (ringB.current) ringB.current.rotation.x -= delta * 0.34;
+    if (ringC.current) ringC.current.rotation.y += delta * 0.44;
+
+    // Neural net turns slowly against the rings.
+    if (net.current) {
+      net.current.rotation.y -= delta * 0.16;
+      net.current.rotation.x += delta * 0.06;
+    }
+    if (shell.current) shell.current.rotation.y += delta * 0.1;
+
+    // The core breathes.
+    if (heart.current)
+      heart.current.scale.setScalar(1 + Math.sin(t * 1.6) * 0.06);
+
+    // Data nodes trace their tilted orbits.
+    for (let i = 0; i < orbits.length; i++) {
+      const m = nodeRefs.current[i];
+      if (!m) continue;
+      const a = t * orbits[i].speed + orbits[i].phase;
+      m.position.set(Math.cos(a) * orbits[i].r, Math.sin(a) * orbits[i].r, 0);
     }
 
-    // Gentle precession of the whole nexus — alive, never restless.
+    // Gentle whole-body precession — alive, never restless.
     if (root.current) {
       root.current.rotation.x = Math.sin(t * 0.12) * 0.1;
-      root.current.rotation.y = Math.sin(t * 0.09) * 0.08;
-    }
-    // Synapse pulse along the neural halo.
-    if (webMat.current) {
-      webMat.current.opacity = 0.1 + (Math.sin(t * 1.1) + 1) * 0.06;
-    }
-    // Electrons tracing their tilted orbits.
-    const orbit = t * 0.85;
-    if (electronA.current) {
-      electronA.current.position.set(
-        Math.cos(orbit) * 2.75,
-        Math.sin(orbit) * 2.75,
-        0,
-      );
-    }
-    if (electronB.current) {
-      electronB.current.position.set(
-        Math.cos(-orbit * 1.25 + 2) * 2.75,
-        Math.sin(-orbit * 1.25 + 2) * 2.75,
-        0,
-      );
+      root.current.rotation.y = Math.sin(t * 0.09) * 0.09;
     }
   });
 
-  const pivot = (
-    <mesh castShadow>
-      <sphereGeometry args={[0.09, 16, 16]} />
-      <meshStandardMaterial color={STEEL} {...METAL} />
-    </mesh>
-  );
-
   return (
     <group ref={root}>
-      {/* Containment housing — a beveled ring studded with bolts. Physical
-          clearcoat gives it a machined, anodised sheen. */}
-      <group ref={housing}>
-        <mesh castShadow>
-          <torusGeometry args={[1.95, 0.09, 20, 120]} />
-          <meshPhysicalMaterial
-            color="#6f7681"
-            metalness={0.95}
-            roughness={0.28}
-            clearcoat={0.6}
-            clearcoatRoughness={0.3}
-          />
-        </mesh>
-        {bolts.map(([x, y, z]) => (
-          <mesh key={`${x},${y}`} position={[x, y, z]} castShadow>
-            <cylinderGeometry args={[0.05, 0.05, 0.22, 6]} />
-            <meshStandardMaterial
-              color={ACCENT}
-              emissive={ACCENT_DIM}
-              emissiveIntensity={0.4}
-              metalness={0.6}
-              roughness={0.35}
-            />
-          </mesh>
-        ))}
-      </group>
+      {/* Three gyro rings — smooth, high-segment tori with a machined sheen. */}
+      <mesh ref={ringA} rotation={[Math.PI / 2.4, 0.2, 0]}>
+        <torusGeometry args={[1.62, 0.02, 24, 256]} />
+        <meshPhysicalMaterial
+          color={STEEL}
+          metalness={0.95}
+          roughness={0.24}
+          clearcoat={0.6}
+        />
+      </mesh>
+      <mesh ref={ringB} rotation={[Math.PI / 3, 0.9, 0.3]}>
+        <torusGeometry args={[1.33, 0.018, 24, 220]} />
+        <meshPhysicalMaterial
+          color="#7f868f"
+          metalness={0.95}
+          roughness={0.24}
+          clearcoat={0.6}
+        />
+      </mesh>
+      <mesh ref={ringC} rotation={[0.4, Math.PI / 3, 0.6]}>
+        <torusGeometry args={[1.05, 0.016, 20, 200]} />
+        <meshStandardMaterial
+          color={ACCENT}
+          emissive={ACCENT}
+          emissiveIntensity={0.7}
+          metalness={0.4}
+          roughness={0.3}
+          toneMapped={false}
+        />
+      </mesh>
 
-      {/* Neural halo — orbit nodes joined by a pulsing synapse web (AI). */}
-      <group ref={satellites}>
-        {nodes.map(([x, y, z], i) => (
-          <mesh key={`${x},${y}`} position={[x, y, z]} castShadow>
-            <octahedronGeometry args={[i % 2 === 0 ? 0.09 : 0.06, 0]} />
+      {/* Geodesic neural net enclosing the core (AI). */}
+      <mesh ref={net}>
+        <icosahedronGeometry args={[0.98, netDetail]} />
+        <meshBasicMaterial
+          color={ACCENT}
+          wireframe
+          transparent
+          opacity={0.16}
+        />
+      </mesh>
+
+      {/* Glass shell + glowing heart — the intelligence core. */}
+      <mesh ref={shell}>
+        <sphereGeometry args={[0.8, 64, 64]} />
+        <meshPhysicalMaterial
+          color="#b9a8ff"
+          transparent
+          opacity={0.14}
+          roughness={0.08}
+          metalness={0}
+          clearcoat={1}
+          clearcoatRoughness={0.1}
+        />
+      </mesh>
+      <mesh ref={heart}>
+        <sphereGeometry args={[0.5, 48, 48]} />
+        <meshStandardMaterial
+          color={ACCENT}
+          emissive={ACCENT}
+          emissiveIntensity={2.4}
+          metalness={0.2}
+          roughness={0.2}
+          toneMapped={false}
+        />
+      </mesh>
+
+      {/* Data nodes on tilted orbits, each on a whisper-thin guide ring. */}
+      {orbits.map((d, i) => (
+        <group key={d.phase} rotation={d.tilt}>
+          <mesh>
+            <torusGeometry args={[d.r, 0.004, 8, 160]} />
+            <meshBasicMaterial color={STEEL} transparent opacity={0.12} />
+          </mesh>
+          <mesh
+            ref={(node) => {
+              nodeRefs.current[i] = node;
+            }}
+          >
+            <sphereGeometry args={[0.06, 20, 20]} />
             <meshStandardMaterial
               color={ACCENT}
               emissive={ACCENT}
-              emissiveIntensity={0.7}
+              emissiveIntensity={2}
               toneMapped={false}
             />
           </mesh>
-        ))}
-        <lineSegments>
-          <bufferGeometry>
-            <bufferAttribute
-              attach="attributes-position"
-              args={[webEdges, 3]}
-            />
-          </bufferGeometry>
-          <lineBasicMaterial
-            ref={webMat}
-            color={ACCENT}
-            transparent
-            opacity={0.14}
-          />
-        </lineSegments>
-      </group>
-
-      {/* Atomic accents — two electrons tracing tilted orbits. */}
-      <group rotation={[Math.PI / 3, 0.4, 0]}>
-        <mesh>
-          <torusGeometry args={[2.75, 0.005, 8, 96]} />
-          <meshBasicMaterial color={STEEL} transparent opacity={0.14} />
-        </mesh>
-        <mesh ref={electronA}>
-          <sphereGeometry args={[0.07, 12, 12]} />
-          <meshStandardMaterial
-            color={ACCENT}
-            emissive={ACCENT}
-            emissiveIntensity={2}
-            toneMapped={false}
-          />
-        </mesh>
-      </group>
-      <group rotation={[-Math.PI / 3.2, -0.5, 0.3]}>
-        <mesh>
-          <torusGeometry args={[2.75, 0.005, 8, 96]} />
-          <meshBasicMaterial color={STEEL} transparent opacity={0.14} />
-        </mesh>
-        <mesh ref={electronB}>
-          <sphereGeometry args={[0.07, 12, 12]} />
-          <meshStandardMaterial
-            color={ACCENT}
-            emissive={ACCENT}
-            emissiveIntensity={2}
-            toneMapped={false}
-          />
-        </mesh>
-      </group>
-
-      {/* Three segmented gimbals with pivot hardware at their axes. */}
-      <group ref={gimbalOuter}>
-        <mesh castShadow>
-          <torusGeometry args={[1.65, 0.05, 16, 100]} />
-          <meshPhysicalMaterial
-            color={STEEL}
-            metalness={0.92}
-            roughness={0.3}
-            clearcoat={0.5}
-          />
-        </mesh>
-        <group position={[1.65, 0, 0]}>{pivot}</group>
-        <group position={[-1.65, 0, 0]}>{pivot}</group>
-
-        <group ref={gimbalMid} rotation={[Math.PI / 2, 0, 0]}>
-          <mesh castShadow>
-            <torusGeometry args={[1.35, 0.045, 16, 100]} />
-            <meshPhysicalMaterial
-              color={STEEL}
-              metalness={0.92}
-              roughness={0.3}
-              clearcoat={0.5}
-            />
-          </mesh>
-          <group position={[1.35, 0, 0]}>{pivot}</group>
-          <group position={[-1.35, 0, 0]}>{pivot}</group>
-
-          <group ref={gimbalInner} rotation={[0, 0, Math.PI / 2]}>
-            <mesh castShadow>
-              <torusGeometry args={[1.05, 0.04, 16, 100]} />
-              <meshPhysicalMaterial
-                color="#7f868f"
-                metalness={0.92}
-                roughness={0.28}
-                clearcoat={0.5}
-              />
-            </mesh>
-
-            {/* Faceted energy core inside a slow wireframe cage. */}
-            <mesh ref={cage}>
-              <icosahedronGeometry args={[0.85, 0]} />
-              <meshStandardMaterial
-                color={ACCENT}
-                wireframe
-                transparent
-                opacity={0.4}
-                emissive={ACCENT}
-                emissiveIntensity={0.5}
-                toneMapped={false}
-              />
-            </mesh>
-            <mesh ref={core} castShadow>
-              <icosahedronGeometry args={[0.6, 1]} />
-              <meshStandardMaterial
-                color={ACCENT}
-                emissive={ACCENT}
-                emissiveIntensity={2.2}
-                metalness={0.3}
-                roughness={0.15}
-                toneMapped={false}
-              />
-            </mesh>
-          </group>
         </group>
-      </group>
+      ))}
+
+      {/* Soft particle halo for depth. */}
+      <points>
+        <bufferGeometry>
+          <bufferAttribute attach="attributes-position" args={[halo, 3]} />
+        </bufferGeometry>
+        <pointsMaterial
+          color={ACCENT}
+          size={0.018}
+          transparent
+          opacity={0.5}
+          sizeAttenuation
+        />
+      </points>
     </group>
   );
 }
@@ -564,48 +514,85 @@ export function CircuitBoard({ animate }: ModelProps) {
    AI / ENERGY CORE · the bloom anchor at journey's end — an emissive core inside
    orbiting rings.
    ───────────────────────────────────────────────────────────────────────────── */
-export function EnergyCore({ animate }: ModelProps) {
+export function EnergyCore({ animate, coarse = false }: ModelProps) {
   const core = useRef<Mesh>(null);
+  const glow = useRef<Mesh>(null);
   const ringA = useRef<Mesh>(null);
   const ringB = useRef<Mesh>(null);
+  const ringC = useRef<Mesh>(null);
+
+  const halo = useMemo(() => haloPoints(coarse ? 120 : 240, 1.9), [coarse]);
 
   useFrame((state, delta) => {
     if (!animate) return;
-    const pulse = 1 + Math.sin(state.clock.elapsedTime * 1.6) * 0.06;
+    const t = state.clock.elapsedTime;
+    const pulse = 1 + Math.sin(t * 1.6) * 0.07;
     if (core.current) {
       core.current.scale.setScalar(pulse);
-      core.current.rotation.y += delta * 0.4;
+      core.current.rotation.y += delta * 0.3;
     }
-    if (ringA.current) ringA.current.rotation.z += delta * 0.6;
-    if (ringB.current) ringB.current.rotation.x += delta * -0.5;
+    if (glow.current)
+      glow.current.scale.setScalar(1.25 + Math.sin(t * 1.6) * 0.09);
+    if (ringA.current) ringA.current.rotation.z += delta * 0.5;
+    if (ringB.current) ringB.current.rotation.x -= delta * 0.42;
+    if (ringC.current) ringC.current.rotation.y += delta * 0.32;
   });
 
   return (
     <group>
+      {/* Soft halo shell so the bloom reads as radiance, not a hard sphere. */}
+      <mesh ref={glow}>
+        <sphereGeometry args={[0.7, 32, 32]} />
+        <meshBasicMaterial color={ACCENT} transparent opacity={0.08} />
+      </mesh>
+      {/* Smooth radiant core — the journey's culmination. */}
       <mesh ref={core}>
-        <icosahedronGeometry args={[0.7, 1]} />
+        <sphereGeometry args={[0.62, 64, 64]} />
         <meshStandardMaterial
           color={ACCENT}
           emissive={ACCENT}
-          emissiveIntensity={2.4}
-          metalness={0.3}
-          roughness={0.2}
+          emissiveIntensity={2.6}
+          metalness={0.25}
+          roughness={0.18}
           toneMapped={false}
         />
       </mesh>
+      {/* Three smooth orbital rings. */}
       <mesh ref={ringA} rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[1.3, 0.02, 12, 96]} />
+        <torusGeometry args={[1.25, 0.014, 20, 240]} />
         <meshStandardMaterial
           color={ACCENT}
           emissive={ACCENT}
-          emissiveIntensity={1}
+          emissiveIntensity={1.1}
           toneMapped={false}
         />
       </mesh>
-      <mesh ref={ringB} rotation={[0, Math.PI / 3, Math.PI / 4]}>
-        <torusGeometry args={[1.7, 0.015, 12, 96]} />
-        <meshStandardMaterial color={STEEL} metalness={0.8} roughness={0.3} />
+      <mesh ref={ringB} rotation={[0.5, Math.PI / 3, 0.4]}>
+        <torusGeometry args={[1.6, 0.012, 20, 240]} />
+        <meshPhysicalMaterial
+          color={STEEL}
+          metalness={0.9}
+          roughness={0.28}
+          clearcoat={0.5}
+        />
       </mesh>
+      <mesh ref={ringC} rotation={[Math.PI / 2.6, 0.9, 0]}>
+        <torusGeometry args={[1.95, 0.01, 18, 220]} />
+        <meshBasicMaterial color={ACCENT} transparent opacity={0.35} />
+      </mesh>
+      {/* Orbiting light dust. */}
+      <points>
+        <bufferGeometry>
+          <bufferAttribute attach="attributes-position" args={[halo, 3]} />
+        </bufferGeometry>
+        <pointsMaterial
+          color={ACCENT}
+          size={0.02}
+          transparent
+          opacity={0.6}
+          sizeAttenuation
+        />
+      </points>
     </group>
   );
 }

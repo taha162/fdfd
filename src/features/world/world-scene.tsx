@@ -56,6 +56,8 @@ type WorldSceneProps = {
   instant: boolean;
   /** Low-power device heuristic: fewer particles. */
   coarse: boolean;
+  /** Text direction — flips the hero to the side opposite the copy. */
+  rtl: boolean;
 };
 
 /**
@@ -64,9 +66,16 @@ type WorldSceneProps = {
  * CatmullRom camera path and a matching look-at path, so the lens glides
  * between stations with no cuts. A damped pointer parallax rides on top.
  */
-export function WorldScene({ instant, coarse }: WorldSceneProps) {
+export function WorldScene({ instant, coarse, rtl }: WorldSceneProps) {
   const { size } = useThree();
   const wide = size.width / size.height > 1.1;
+
+  // Wide layout keeps the copy on one side and the hero object on the other:
+  // LTR copy sits left → hero parks right (+X); RTL copy sits right → hero
+  // parks left (−X). Lower stations stay centred behind their sections.
+  const dirSign = rtl ? -1 : 1;
+  const HERO_X = 3 * dirSign; // where the hero object is rendered
+  const HERO_LOOK_X = 0.7 * dirSign; // where the camera aims — offsets the object
 
   // Progress proxy — GSAP eases `value` toward the raw scroll ratio.
   const progress = useRef({ value: 0 });
@@ -78,15 +87,24 @@ export function WorldScene({ instant, coarse }: WorldSceneProps) {
     [coarse],
   );
 
-  // Camera path + look-at path. Rebuilt only when the layout flips wide/narrow.
+  // Camera path + look-at path. Rebuilt when the layout flips wide/narrow or the
+  // text direction changes (the hero mirrors to the opposite side).
   const { camPath, lookPath } = useMemo(() => {
-    const anchors = STATIONS.map(
-      (s) => new Vector3(wide ? s.wideX : 0, s.y, 0),
-    );
+    const anchors = STATIONS.map((s, i) => {
+      // The hero aims off-centre so the object lands on its side of the frame;
+      // every other station is aimed at dead-centre.
+      const x = !wide ? 0 : i === 0 ? HERO_LOOK_X : s.wideX;
+      return new Vector3(x, s.y, 0);
+    });
     // Camera weaves to the opposite side of each object, pulling back slightly
     // through the middle so stations read against depth.
     const cam = STATIONS.map((s, i) => {
-      const x = wide ? -s.wideX * 0.35 : Math.sin(i) * 0.8;
+      const heroCamX = -0.8 * dirSign;
+      const x = wide
+        ? i === 0
+          ? heroCamX
+          : -s.wideX * 0.35
+        : Math.sin(i) * 0.8;
       const z = 7.2 - Math.sin((i / (STATIONS.length - 1)) * Math.PI) * 1.2;
       return new Vector3(x, s.y + 0.4, z);
     });
@@ -94,7 +112,7 @@ export function WorldScene({ instant, coarse }: WorldSceneProps) {
       camPath: new CatmullRomCurve3(cam, false, "catmullrom", 0.5),
       lookPath: new CatmullRomCurve3(anchors, false, "catmullrom", 0.5),
     };
-  }, [wide]);
+  }, [wide, dirSign, HERO_LOOK_X]);
 
   // Wire scroll → eased progress. gsap.quickTo runs on gsap's ticker and eases
   // the proxy; the render loop only ever reads it (single writer).
@@ -181,24 +199,25 @@ export function WorldScene({ instant, coarse }: WorldSceneProps) {
       {STATIONS.map((station, index) => {
         const props = { animate };
         // Narrow viewports stack text over the scene, so models must never
-        // sit behind copy: the hero nexus parks high and deep (above the
+        // sit behind copy: the hero core parks high and deep (above the
         // heading, dimmed by fog), and the remaining stations recede and
-        // shrink so section text always reads over them.
+        // shrink so section text always reads over them. Wide viewports push
+        // the hero to the side opposite the copy (see HERO_X).
         const isHero = index === 0;
         const position: [number, number, number] = wide
-          ? [station.wideX, station.y, 0]
+          ? [isHero ? HERO_X : station.wideX, station.y, 0]
           : isHero
             ? [0, station.y + 2.15, -2.3]
             : [0, station.y, -1.2];
         const scale = wide ? 1 : isHero ? 0.62 : 0.85;
         return (
           <group key={station.y} position={position} scale={scale}>
-            {index === 0 && <HeroReactor {...props} />}
+            {index === 0 && <HeroReactor {...props} coarse={coarse} />}
             {index === 1 && <GearTrain {...props} />}
             {index === 2 && <RoboticArm {...props} />}
             {index === 3 && <Drone {...props} />}
             {index === 4 && <CircuitBoard {...props} />}
-            {index === 5 && <EnergyCore {...props} />}
+            {index === 5 && <EnergyCore {...props} coarse={coarse} />}
           </group>
         );
       })}
